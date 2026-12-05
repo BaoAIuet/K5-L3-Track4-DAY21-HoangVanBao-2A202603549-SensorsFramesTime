@@ -20,7 +20,8 @@ def normalize(K, uv) -> np.ndarray:
 def project(K, P_C):
     """Chiếu điểm 3D trong {C} lên ảnh.
 
-    Trả (uv, valid): uv (N, 2) pixel; valid (N,) bool = Z > 0. Điểm không hợp lệ có uv = NaN.
+    Trả (uv, valid): uv (N, 2) là toạ độ pixel; valid (N,) kiểu bool, bằng True khi Z > 0.
+    Điểm không hợp lệ (Z ≤ 0) có uv = NaN.
     Ví dụ (slide 19): K có f = 800, (cx, cy) = (640, 360); (1; 0,5; 10) → (720; 400).
     """
     raise NotImplementedError("TODO CP2: project")
@@ -37,7 +38,7 @@ def backproject(K, uv, Z) -> np.ndarray:
 def ray(K, uv) -> np.ndarray:
     """Tia đơn vị (N, 3) qua tâm chiếu và pixel (slide 21). Dùng normalize().
 
-    Ví dụ: (720; 400) → hướng (0,1; 0,05; 1) chuẩn hoá. Mọi điểm (X, Y, Z) cho cùng pixel đều nằm trên tia này.
+    Ví dụ: (720; 400) → hướng (0,1; 0,05; 1) chuẩn hoá. Mọi điểm 3D chiếu vào cùng một pixel đều nằm trên tia này.
     """
     raise NotImplementedError("TODO CP2: ray")
 

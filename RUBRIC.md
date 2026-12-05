@@ -1,45 +1,50 @@
 # Rubric (100 điểm)
 
-`final = min(100, core + bonus)`, sàn 0, bonus stretch tối đa +10. Đây là nguồn điểm duy nhất của lab.
+Điểm cuối = `min(100, core + bonus)`, thấp nhất là 0. Core gồm điểm D và điểm J dưới đây; bonus là điểm stretch, tối đa +10. Đây là thang điểm chính thức duy nhất của lab.
 
-## D · máy chấm (70 điểm)
+## D · Điểm máy chấm (70 điểm)
 
-Grader chạy lại hàm trong `starter/` của bài nộp: R1–R4 trên bộ ca kiểm ẩn, R5–R7 trên 5 log ẩn H1–H5 (không phải log riêng). `python evaluate.py` chạy cùng các tiêu chí trên dữ liệu công khai (fixture P1, P2) để tự kiểm; điểm đó không phải điểm chính thức.
+Máy chấm chạy lại các hàm trong `starter/` của bài nộp. Các dòng R1–R4 chạy trên bộ test ẩn. Các dòng R5–R7 chạy trên 5 log ẩn H1–H5, khác với log của bạn. Lệnh `python evaluate.py` chạy cùng các tiêu chí này trên dữ liệu công khai (fixture P1, P2) để bạn tự kiểm tra; điểm đó không phải điểm chính thức.
 
-| Dòng | Tiêu chí | Điểm | Bằng chứng |
+| Dòng | Tiêu chí | Điểm | Chấm bằng |
 |---|---|---|---|
-| R1 | CP1: `stream_stats` (3), `sample_age` (2), `integrate_gyro` (2,5), `dead_reckon` (2,5) | 10 | lượt chạy lại |
-| R2 | CP2: `project`, `backproject`, `ray`, `depth_from_ground`, `reprojection_rmse`, mỗi hàm 2 | 10 | lượt chạy lại |
-| R3 | CP3: `make_T` + `rot_z` (2), `inv_T` dạng đóng (3), `lidar_to_camera_T` (3), ví dụ deck (2) | 10 | lượt chạy lại |
-| R4 | Lỗi cài sẵn B1, B2, B3, B4 đã sửa, mỗi lỗi 2 | 8 | lượt chạy lại |
+| R1 | CP1: `stream_stats` (3), `sample_age` (2), `integrate_gyro` (2,5), `dead_reckon` (2,5) | 10 | chạy lại hàm |
+| R2 | CP2: `project`, `backproject`, `ray`, `depth_from_ground`, `reprojection_rmse`, mỗi hàm 2 điểm | 10 | chạy lại hàm |
+| R3 | CP3: `make_T` và `rot_z` (2), `inv_T` tính bằng công thức (3), `lidar_to_camera_T` (3), các ví dụ trong slide (2) | 10 | chạy lại hàm |
+| R4 | Đã sửa 4 lỗi cài sẵn B1, B2, B3, B4, mỗi lỗi 2 điểm | 8 | chạy lại hàm |
 | R5 | `refine_extrinsics` tìm lại θ (9) và d (5) trên H1–H5 | 14 | `grade.json` |
 | R6 | `estimate_tau` tìm lại τ trên H1–H5 (9); `interp_pose` (2); `world_shift` (2) | 13 | `grade.json` |
-| R7 | `deskew_scan`: tường thẳng sau deskew trên H1–H5 | 5 | `grade.json` |
+| R7 | `deskew_scan`: tường thẳng lại sau deskew trên H1–H5 | 5 | `grade.json` |
 
-- Ngưỡng: |Δθ| ≤ 0,1°; |Δd| ≤ 1 cm; |Δτ| ≤ 10 ms; RMS tường ≤ 3 cm. Lý do ở `BENCHMARK.md`.
-- R5–R7 tính theo số log đạt: 5/5 đủ điểm, 4/5 được 75 %, 3/5 được 50 %, dưới 3 được 0.
-- R6 dùng calib đúng để tách khỏi R5. Mỗi dòng R1–R3, R5–R7 được chấm với bốn hàm cho sẵn đã sửa, nên một lỗi B chưa sửa chỉ mất điểm ở R4.
+- Ngưỡng đạt: |Δθ| ≤ 0,1°; |Δd| ≤ 1 cm; |Δτ| ≤ 10 ms; RMS tường ≤ 3 cm. Lý do chọn ngưỡng ở `BENCHMARK.md`.
+- R5–R7 tính theo số log đạt ngưỡng: đạt 5/5 được đủ điểm, 4/5 được 75 %, 3/5 được 50 %, dưới 3 được 0.
+- R6 dùng calib đúng, để lỗi ở R5 không kéo theo mất điểm R6.
+- Khi chấm R1–R3 và R5–R7, máy chấm dùng bản đã sửa của 4 hàm cho sẵn. Vì vậy nếu bạn quên sửa một lỗi B, bạn chỉ mất điểm ở R4.
 
-## J · giảng viên chấm (30 điểm)
+## J · Điểm giảng viên chấm (30 điểm)
 
-| Dòng | Tiêu chí | Điểm | Adequate | Strong |
+| Dòng | Tiêu chí | Điểm | Đạt (Adequate) | Tốt (Strong) |
 |---|---|---|---|---|
-| J1 | Dự đoán và đối chiếu | 5 | đủ 6 dự đoán, ghi đúng/sai | giải thích được vì sao sai, dẫn số của log riêng |
-| J2 | Bảng chẩn đoán | 10 | đủ hai dòng (lệch hình học, lệch thời gian), có số | mỗi dòng có phép thử phân biệt kèm số và hình (cọc gần/xa; 1,5/0,75 m/s; cost S0/S3) |
-| J3 | Quan sát được | 8 | trả lời đủ 3 câu của mục 3 | dẫn đường cost từng đoạn; nêu log cần có những đoạn nào để hiệu chuẩn lại |
-| J4 | Sửa ở đâu | 4 | nêu nơi sửa | phân biệt sửa calib, sửa driver gắn mốc, sửa pipeline nội suy; nêu cách kiểm lại sau va chạm |
-| J5 | Reflection, khai báo AI | 3 | có khai báo | chỉ ra chỗ AI gợi ý sai và cách phát hiện |
+| J1 | Dự đoán và đối chiếu | 5 | đủ 6 dự đoán, có ghi đúng hay sai | giải thích được vì sao sai, dẫn số đo trên log của mình |
+| J2 | Bảng chẩn đoán | 10 | đủ hai dòng (lệch hình học, lệch thời gian), có số | mỗi dòng có phép thử phân biệt kèm số và hình (cọc gần/xa; 1,5/0,75 m/s; cost ở S0/S3) |
+| J3 | Đo được và không đo được | 8 | trả lời đủ 4 câu của mục 4 trong báo cáo | dẫn đường cost của từng đoạn; nêu log cần có những đoạn chuyển động nào để hiệu chuẩn lại |
+| J4 | Sửa ở đâu | 4 | nêu nơi cần sửa | phân biệt sửa calib, sửa driver gắn timestamp, sửa bước nội suy; nêu cách kiểm lại sau va chạm |
+| J5 | Reflection, khai báo AI | 3 | có khai báo | chỉ ra chỗ AI gợi ý sai và cách bạn phát hiện |
 
-Adequate được khoảng 60 % điểm dòng, Strong được đủ điểm.
+Mức Đạt được khoảng 60 % điểm của dòng, mức Tốt được đủ điểm.
 
 ## Vấn đáp
 
-Giảng viên gọi ngẫu nhiên, 3 phút: giải thích một hàm trong `starter/` và một dòng của bảng chẩn đoán. Không giải thích được mã đã nộp thì giảng viên xem lại điểm D theo `RULES.md`.
+Giảng viên gọi ngẫu nhiên, mỗi người khoảng 3 phút: giải thích một hàm trong `starter/` và một dòng của bảng chẩn đoán. Nếu bạn không giải thích được mã mình đã nộp, giảng viên xem xét lại điểm D theo `RULES.md`.
 
 ## Bonus (tối đa +10)
 
-S1 nuScenes-mini (+5), S2 cross-correlation τ (+5), S3 phủ bàn cờ khi hiệu chuẩn (+3). Mô tả ở `docs/STRETCH.md`; giảng viên chấm từ `submission/STRETCH.md` và `results/stretch_*`.
+ST1: nuScenes-mini (+5). ST2: ước lượng τ bằng cross-correlation (+5). ST3: độ phủ bàn cờ khi hiệu chuẩn camera (+3). Mô tả ở `docs/STRETCH.md`; giảng viên chấm dựa trên `submission/STRETCH.md` và `results/stretch_*`.
 
-## Điều kiện trượt (tách khỏi điểm)
+## Các trường hợp bị trượt (xét riêng, ngoài thang điểm)
 
-Sửa tệp có trong `FROZEN.sha256`; hard-code đáp án fixture hoặc log; số trong báo cáo khác với `results/`; nộp mã của người khác; `results/` sinh từ log của MSHV khác.
+- Sửa tệp có trong `FROZEN.sha256`.
+- Hard-code đáp án của fixture hoặc của log.
+- Số trong báo cáo khác với `results/`.
+- Nộp mã của người khác.
+- `results/` sinh từ log của một MSHV khác.

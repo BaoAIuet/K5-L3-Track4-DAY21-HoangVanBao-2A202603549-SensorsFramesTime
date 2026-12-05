@@ -37,13 +37,13 @@ def test_ray_slide21(K):
     d = camera.ray(K, [[720.0, 400.0]])[0]
     assert np.linalg.norm(d) == pytest.approx(1.0)
     for P in ([1.0, 0.5, 10.0], [2.0, 1.0, 20.0]):
-        assert np.cross(d, P) == pytest.approx(np.zeros(3), abs=1e-9), "mọi điểm cho cùng pixel nằm trên một tia"
+        assert np.cross(d, P) == pytest.approx(np.zeros(3), abs=1e-9), "mọi điểm 3D chiếu vào cùng một pixel phải nằm trên cùng một tia"
 
 
 def test_depth_from_ground_slide22(K):
     Z = camera.depth_from_ground(K, [400.0, 440.0, 360.0, 300.0], 0.6)
     assert Z[:2] == pytest.approx([12.0, 6.0])
-    assert np.isnan(Z[2:]).all(), "v ≤ cy: điểm không chạm đất phía trước"
+    assert np.isnan(Z[2:]).all(), "v ≤ cy: tia nhìn hướng lên trên đường chân trời, không cắt mặt đất phía trước"
 
 
 def test_reprojection_rmse_slide25():

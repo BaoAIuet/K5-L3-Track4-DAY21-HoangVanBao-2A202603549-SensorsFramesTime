@@ -15,17 +15,17 @@ data/generate.py ──► data/my_log/ ──► lib/io.py: load_log() → Log
 
 ## Luồng dữ liệu của CP4
 
-1. `lib.poles.scan_centers` fit tâm từng cọc (hình trụ bán kính 0,10 m) ở từng vòng quét, trong {L}, ở z = 0 (độ cao LiDAR).
-2. `pole_residuals` lấy trung bình tâm theo cọc trong đoạn S0, đưa sang {C} bằng ᶜT_L, chiếu, trừ (u, v) camera.
-3. `classify_offset` fit du = a + b/Z; `refine_extrinsics` quét lưới (θ, d).
+1. `lib.poles.scan_centers` tìm tâm của từng cọc (hình trụ bán kính 0,10 m) trong mỗi vòng quét. Tâm tính trong hệ {L}, ở z = 0 (độ cao của LiDAR).
+2. `pole_residuals` lấy trung bình tâm của mỗi cọc trong đoạn S0, chuyển sang hệ {C} bằng ᶜT_L, chiếu lên ảnh, rồi trừ đi toạ độ (u, v) mà camera phát hiện.
+3. `classify_offset` khớp mô hình du = a + b/Z để ước lượng nhanh θ và d; `refine_extrinsics` quét lưới (θ, d) để tinh chỉnh.
 
 ## Luồng dữ liệu của CP5 (slide 49)
 
-Với mỗi phát hiện camera ở thời điểm t_cam và tâm cọc cùng id ở vòng quét gần nhất (`pair_frames`, cho sẵn):
+Với mỗi cọc camera phát hiện ở thời điểm t_cam, hàm `pair_frames` (cho sẵn) ghép nó với tâm của cùng cọc đó ở vòng quét LiDAR gần nhất. Sau đó điểm đi qua chuỗi sau:
 
     c_L ─(ᴮT_L)→ p_B ─(pose lúc t_point = scan_stamp − τ + t_rel)→ p_W ─(pose lúc t_cam)⁻¹→ p_B' ─(ᴮT_C)⁻¹→ p_C ─K→ uv
 
-`tau_cost` (cho sẵn) tính RMS pixel cho một τ; `estimate_tau` quét τ.
+`tau_cost` (cho sẵn) tính RMS pixel ứng với một giá trị τ; `estimate_tau` thử nhiều giá trị τ và chọn giá trị tốt nhất.
 
 ## Đoạn của log
 
@@ -36,4 +36,4 @@ Với mỗi phát hiện camera ở thời điểm t_cam và tâm cọc cùng id
 | S2 | 11,3–16,4 s | thẳng 0,75 m/s |
 | S3 | 17,35–20,65 s | quay tại chỗ 90°/s |
 
-`log.segment("S1")` trả (t0, t1). Ranh giới có thời gian tăng/giảm tốc được bỏ ra ngoài các đoạn.
+`log.segment("S1")` trả về (t0, t1). Các khoảng robot đang tăng tốc hoặc giảm tốc giữa hai đoạn không thuộc đoạn nào.

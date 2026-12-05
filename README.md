@@ -1,112 +1,126 @@
-# Lab Day 21 · Vì sao điểm LiDAR không nằm trên người?
+# Lab Day 21: Vì sao điểm LiDAR không nằm trên người?
 
-AI20K GĐ2 · Track 4 · Buổi 06: Cảm biến, hệ toạ độ và thời gian. Bài **cá nhân**.
+AI20K Giai đoạn 2, Track 4, buổi 06: Cảm biến, hệ toạ độ và thời gian. Đây là bài **cá nhân**.
 
-Robot giao hàng có camera trước và LiDAR. Khi chiếu điểm LiDAR lên ảnh, tổ vận hành thấy hai lỗi:
+Một robot giao hàng có một camera phía trước và một LiDAR. Khi chiếu điểm LiDAR lên ảnh camera, đội vận hành thấy hai hiện tượng:
 
-1. Robot đứng yên mà chùm điểm của cọc vẫn lệch khỏi cọc trong ảnh khoảng một chục pixel.
-2. Khi robot chạy, chùm điểm lệch thêm theo hướng chạy; chạy nhanh lệch nhiều, chạy chậm lệch ít.
+1. Robot đứng yên, nhưng cụm điểm LiDAR của một cọc vẫn lệch khỏi cọc trong ảnh khoảng mười pixel.
+2. Khi robot chạy, cụm điểm lệch thêm theo hướng chạy. Chạy càng nhanh thì lệch càng nhiều.
 
-Lab này viết lại các mảnh của chuỗi cảm biến → pixel → hệ toạ độ → thời gian, rồi dùng chính mã đó để tìm ra nguyên nhân bằng số trên log riêng của mỗi học viên. Log sinh từ MSHV (mã số học viên), nên mỗi người có góc lệch, độ dời và độ lệch thời gian khác nhau.
+Trong lab này, bạn tự viết từng bước của chuỗi xử lý: dữ liệu cảm biến → toạ độ pixel → đổi hệ toạ độ → đồng bộ thời gian. Sau đó bạn dùng chính mã đó để đo xem mỗi hiện tượng do đâu và lệch bao nhiêu. Log được sinh riêng theo MSHV (mã số học viên), nên mỗi người có góc lệch, độ dịch và độ trễ khác nhau.
 
 ## Thời lượng và điểm
 
-- 240 phút trên lớp: 10 phút warm-up với demo của buổi giảng, 210 phút core (CP0–CP6), 20 phút đệm.
-- 100 điểm: 70 điểm máy chấm (D) và 30 điểm giảng viên chấm (J), cộng tối đa +10 điểm stretch. Chi tiết ở [RUBRIC.md](RUBRIC.md).
-- Điểm máy chấm chính thức lấy từ lượt chạy lại hàm của học viên trên **log ẩn**, không lấy từ số trong báo cáo.
+- 240 phút trên lớp: 10 phút khởi động với demo của buổi giảng, 210 phút làm phần chính (các checkpoint CP0–CP6), 20 phút dự phòng.
+- Tổng 100 điểm: 70 điểm máy chấm (gọi là điểm D) và 30 điểm giảng viên chấm (điểm J). Làm thêm phần stretch được cộng tối đa 10 điểm. Chi tiết ở [RUBRIC.md](RUBRIC.md).
+- Điểm D chính thức được tính bằng cách chạy lại các hàm bạn viết trên **các log ẩn**, không lấy theo số bạn ghi trong báo cáo.
+
+## Ký hiệu dùng trong lab
+
+| Ký hiệu | Nghĩa |
+|---|---|
+| CP0–CP6 | Các checkpoint (bước) của lab, làm theo thứ tự |
+| {W}, {B}, {L}, {C} | Hệ toạ độ thế giới, đế robot (body), LiDAR, camera. Bảng tra ở [docs/FRAMES.md](docs/FRAMES.md) |
+| `T_a_b`, ᴮT_L | Ma trận 4×4 đổi toạ độ một điểm từ hệ b sang hệ a. Ví dụ ᴮT_L (trong code là `T_B_L`) đưa điểm từ {L} sang {B} |
+| θ, d | Hai sai số lắp đặt LiDAR cần tìm: θ là góc lệch xoay quanh trục đứng, d là độ lệch ngang (theo trục y của {B}) |
+| τ | Độ lệch giữa timestamp của LiDAR và thời điểm đo thật |
+| S0–S3 | Bốn đoạn của log: S0 đứng yên, S1 chạy thẳng 1,5 m/s, S2 chạy thẳng 0,75 m/s, S3 quay tại chỗ 90°/s |
+| B1–B4 | Bốn lỗi được cài sẵn trong các hàm cho sẵn; bạn tìm bằng test rồi sửa |
+| R1–R7, J1–J5 | Các dòng tiêu chí chấm trong [RUBRIC.md](RUBRIC.md) |
 
 ## Mục tiêu học tập
 
-| # | Sau lab làm được | Đo bằng |
+| # | Sau lab, bạn làm được | Kiểm ở |
 |---|---|---|
-| LO1 | Tính nhịp, khe rơi mẫu, tuổi số đo từ timestamp; giải thích vì sao IMU trôi theo t² | CP1 |
-| LO2 | Chiếu điểm 3D lên pixel bằng K, back-project pixel thành tia, suy Z từ đất phẳng | CP2 |
-| LO3 | Ghép, nghịch đảo T 4×4 ở dạng đóng; đổi trục optical ↔ body; nối {L} → {B} → {C} | CP3 |
-| LO4 | Tìm lỗi quy ước bằng test (4 lỗi cài sẵn B1–B4) | CP2, CP3, CP5 |
-| LO5 | Phân biệt lệch xoay với lệch dời theo khoảng cách; ước lượng lại extrinsics | CP4 |
-| LO6 | Nội suy pose theo timestamp; ước lượng độ lệch thời gian; biết khi nào nó quan sát được | CP5 |
-| LO7 | Lập bảng chẩn đoán có số đo và nêu chỗ sửa | CP6 |
+| LO1 | Tính tần số lấy mẫu, khoảng mất mẫu và độ cũ của mẫu từ timestamp; giải thích vì sao sai số vị trí khi tích phân IMU tăng theo t² | CP1 |
+| LO2 | Chiếu điểm 3D lên pixel bằng ma trận K; đổi ngược pixel thành tia nhìn; suy độ sâu Z khi biết mặt đất phẳng | CP2 |
+| LO3 | Ghép và nghịch đảo ma trận T 4×4 bằng công thức (không dùng `np.linalg.inv`); đổi trục optical ↔ body; nối chuỗi {L} → {B} → {C} | CP3 |
+| LO4 | Dùng test để tìm lỗi quy ước (4 lỗi cài sẵn B1–B4) | CP2, CP3, CP5 |
+| LO5 | Phân biệt lệch xoay với lệch tịnh tiến dựa vào khoảng cách tới vật; ước lượng lại extrinsics (vị trí và hướng lắp cảm biến) | CP4 |
+| LO6 | Nội suy pose theo timestamp; ước lượng τ; biết loại chuyển động nào thì đo được τ | CP5 |
+| LO7 | Lập bảng chẩn đoán có số đo và chỉ ra cần sửa ở đâu | CP6 |
 
 ## Đọc theo thứ tự
 
-1. [RULES.md](RULES.md): được sửa tệp nào, mức dùng AI, điều kiện trượt.
-2. [SETUP.md](SETUP.md): cài đặt trước buổi học.
-3. [CHECKPOINTS.md](CHECKPOINTS.md): việc cần làm và lệnh tự kiểm tra từng CP.
-4. [GUIDE.md](GUIDE.md): giải thích và gợi ý khi kẹt (cũng in được bằng `python run.py hint CPn`).
-5. [docs/FRAMES.md](docs/FRAMES.md): bảng tra quy ước hệ toạ độ, tên biến `T_a_b`.
-6. [RUBRIC.md](RUBRIC.md), [SUBMISSION.md](SUBMISSION.md).
+1. [RULES.md](RULES.md): được sửa tệp nào, dùng AI đến đâu, trường hợp nào bị trượt.
+2. [SETUP.md](SETUP.md): cài đặt, làm trước buổi học.
+3. [CHECKPOINTS.md](CHECKPOINTS.md): việc cần làm và lệnh tự kiểm tra của từng CP.
+4. [GUIDE.md](GUIDE.md): giải thích và gợi ý khi bị kẹt (in từng mục bằng `python run.py hint CPn`).
+5. [docs/FRAMES.md](docs/FRAMES.md): bảng tra hệ toạ độ và cách đặt tên `T_a_b`.
+6. [RUBRIC.md](RUBRIC.md) và [SUBMISSION.md](SUBMISSION.md).
 
 ## Chuẩn bị trước buổi học
 
-- Cài Python 3.12 và `uv` (hoặc `pip`), clone repo, chạy `make setup` (khoảng 200 MB, xem [SETUP.md](SETUP.md)).
-- Ghi MSHV vào `MSHV.txt`, chạy `python run.py gen-data` và `python run.py preflight`: mọi dòng phải `ĐẠT`.
-- Xem lại slide 16–19 (pinhole, K), 31–36 (T 4×4) và 43–49 (độ trễ, nội suy) của deck buổi 06.
+- Cài Python 3.12 và `uv` (hoặc dùng `pip`), clone repo, chạy `make setup`. Cần khoảng 250 MB đĩa, xem [SETUP.md](SETUP.md).
+- Ghi MSHV vào `MSHV.txt`, chạy `python run.py gen-data` rồi `python run.py preflight`. Mọi dòng phải báo `ĐẠT`.
+- Xem lại slide buổi 06: slide 16–19 (camera pinhole, ma trận K), 31–36 (ma trận T 4×4) và 43–49 (độ trễ, nội suy).
 
 ## Bắt đầu nhanh
 
 ```bash
-make setup
-echo 20241234 > MSHV.txt          # thay bằng MSHV của mình
+make setup                        # Windows: uv sync --locked
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+echo 20241234 > MSHV.txt          # thay bằng MSHV của bạn
 python run.py gen-data
 python run.py preflight
-python run.py init-report         # tạo submission/REPORT.md, điền mục Dự đoán trước khi code
+python run.py init-report         # tạo submission/REPORT.md; điền mục Dự đoán trước khi viết mã
 python run.py check CP1
 ```
 
-Trên Windows, dùng `python run.py …` thay cho `make`; tạo `MSHV.txt` bằng trình soạn thảo.
+Trên Windows không có `make`: cài bằng `uv sync --locked` (hoặc dùng `pip` theo [SETUP.md](SETUP.md)), và tạo `MSHV.txt` bằng Notepad hoặc VS Code, trong tệp chỉ ghi MSHV.
 
 ## Các bước
 
-| CP | Phút | Việc | Tệp sửa |
+| CP | Phút | Nội dung | Tệp bạn sửa |
 |---|---|---|---|
-| CP0 | 10 | Môi trường, sinh log, ghi 6 dự đoán | `MSHV.txt`, `submission/REPORT.md` |
-| CP1 | 25 | Nhịp, tuổi số đo, trôi IMU, mất GNSS | `starter/sensors.py` |
-| CP2 | 30 | Pinhole, tia, đất phẳng, sai số tái chiếu; lỗi B1 | `starter/camera.py` |
-| CP3 | 30 | T 4×4, nghịch đảo, chuỗi {L} → {C}; lỗi B2, B3 | `starter/frames.py` |
-| CP4 | 40 | Lệch khi đứng yên: tách xoay và dời, sửa ᴮT_L | `starter/extrinsics.py` |
-| CP5 | 50 | Thời gian: nội suy, tìm τ, deskew; lỗi B4 | `starter/timing.py` |
+| CP0 | 10 | Cài môi trường, sinh log, ghi 6 dự đoán | `MSHV.txt`, `submission/REPORT.md` |
+| CP1 | 25 | Tần số lấy mẫu, độ cũ của mẫu, trôi IMU, mất GNSS | `starter/sensors.py` |
+| CP2 | 30 | Camera pinhole, tia nhìn, mặt đất phẳng, sai số tái chiếu; lỗi B1 | `starter/camera.py` |
+| CP3 | 30 | Ma trận T 4×4, nghịch đảo, chuỗi {L} → {C}; lỗi B2, B3 | `starter/frames.py` |
+| CP4 | 40 | Lệch khi đứng yên: tách lệch xoay và lệch tịnh tiến, sửa ᴮT_L | `starter/extrinsics.py` |
+| CP5 | 50 | Thời gian: nội suy pose, tìm τ, deskew (bù méo do robot chuyển động trong một vòng quét); lỗi B4 | `starter/timing.py` |
 | CP6 | 25 | Bảng chẩn đoán, báo cáo | `submission/` |
 
-Sau CP4 và CP5, chạy `python run.py all` để ghi `results/` từ log riêng. Kết quả và hình trong `results/` là bằng chứng cho báo cáo.
+Sau CP1, CP4 và CP5, chạy `python run.py all` để tính kết quả trên log của bạn. Các tệp JSON và hình trong `results/` là bằng chứng cho báo cáo.
 
 ## Sản phẩm cần nộp
 
-- `starter/*.py` đã hoàn thành (21 TODO, 4 lỗi đã sửa).
-- `results/`: các tệp do `python run.py all` sinh ra từ log của chính MSHV, gồm 6 JSON, `calib_corrected.json` và 4 hình.
-- `submission/REPORT.md`, `submission/REFLECTION.md`.
+- `starter/*.py`: làm xong 21 TODO và sửa 4 lỗi cài sẵn.
+- `results/`: các tệp do `python run.py all` sinh ra từ log của chính MSHV của bạn, gồm 8 tệp JSON (6 tệp `cp*.json`, `calib_corrected.json`, `run_status.json`) và 4 hình.
+- `submission/REPORT.md` và `submission/REFLECTION.md`.
 - `MSHV.txt`.
 
 ## Cấu trúc repo
 
 ```text
-run.py evaluate.py Makefile MSHV.txt      CLI, chấm công khai, MSHV
-starter/      mã học viên sửa: sensors, camera, frames, extrinsics, timing
-lib/          mã cho sẵn (frozen): đọc log, fit tâm cọc, vẽ hình
-data/         generate.py (frozen); my_log/ sinh ra, không commit
-tests/        pytest theo CP; fixtures/P1, P2 là log công khai có đáp án
-results/      bằng chứng máy đọc (commit)
-submission/   báo cáo (commit)
+run.py evaluate.py Makefile MSHV.txt      lệnh chạy lab, chấm thử, MSHV
+starter/      mã bạn viết: sensors, camera, frames, extrinsics, timing
+lib/          mã cho sẵn, không được sửa: đọc log, tìm tâm cọc, vẽ hình
+data/         generate.py (không được sửa); my_log/ là log của bạn, không commit
+tests/        pytest theo từng CP; fixtures/P1, P2 là log công khai có đáp án
+results/      kết quả JSON và hình làm bằng chứng (có commit)
+submission/   báo cáo (có commit)
 docs/         ARCHITECTURE, CONTRACTS, FRAMES, TROUBLESHOOTING, STRETCH
-stretch/      bài thêm (tuỳ chọn)
+stretch/      bài làm thêm, không bắt buộc
 ```
 
 ## Quy định
 
-Bài cá nhân. Chỉ sửa các tệp trong `starter/`, `submission/`, `stretch/` và `MSHV.txt`; mọi tệp khác có trong `FROZEN.sha256`. Dùng AI được, nhưng phải khai báo trong `submission/REFLECTION.md` và giải thích được mọi dòng mã đã nộp khi vấn đáp. Chi tiết ở [RULES.md](RULES.md).
+Bài cá nhân. Bạn chỉ sửa các tệp trong `starter/`, `submission/`, `stretch/` và `MSHV.txt`. Các tệp còn lại bị khoá: hash của chúng nằm trong `FROZEN.sha256`. Được dùng AI, nhưng phải khai báo trong `submission/REFLECTION.md` và giải thích được mọi dòng mã đã nộp khi vấn đáp. Chi tiết ở [RULES.md](RULES.md).
 
 ## Nộp bài
 
-Repo private `ai20k-gd2-t4d21-<mshv>` (tạo bằng cách đổi remote, không fork; các bước ở [SUBMISSION.md](SUBMISSION.md)), mời giảng viên, nộp link và commit SHA 40 ký tự trên LMS. Trước khi nộp chạy `python run.py submit-check`. Chi tiết ở [SUBMISSION.md](SUBMISSION.md).
+Nộp qua một repo private tên `ai20k-gd2-t4d21-<mshv>` và mời giảng viên vào repo. Tạo một repo trống trên GitHub rồi đổi remote để push lên, không dùng nút Fork. Sau đó nộp link repo và commit SHA (40 ký tự) trên LMS. Trước khi nộp, chạy `python run.py submit-check`. Các bước chi tiết ở [SUBMISSION.md](SUBMISSION.md).
 
 ## Xử lý sự cố
 
-Xem [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Lỗi thường gặp: chưa sinh log (`python run.py gen-data`), sai phiên bản numpy (`make setup`), sửa nhầm tệp frozen (`git checkout -- <tệp>`).
+Xem [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Lỗi hay gặp: chưa sinh log (chạy `python run.py gen-data`), sai phiên bản numpy (chạy `make setup`), lỡ sửa tệp bị khoá (chạy `git checkout -- <tệp>`).
 
 ## Liên kết với các ngày khác
 
-- **Nhận từ trước:** Day 18 (buổi 03) cho box người bằng pixel; Day 20 (buổi 05) cho mô hình chạy trên robot giao hàng và độ trễ suy luận. Lab này không chạy detector: phát hiện camera có sẵn trong log.
-- **Bàn giao cho sau:** Day 22 (buổi 07, 3D perception) dùng lại K, T và phép chiếu LiDAR → ảnh. Buổi 09 (ước lượng trạng thái) dùng lại phần trôi IMU và mất GNSS của CP1. `results/calib_corrected.json` theo schema trong [docs/CONTRACTS.md](docs/CONTRACTS.md).
+- **Dùng lại từ các buổi trước:** Day 18 (buổi 03) cho khung bao (bounding box) người theo pixel; Day 20 (buổi 05) cung cấp mô hình chạy trên robot giao hàng và phần độ trễ suy luận. Lab này không chạy detector: kết quả phát hiện cọc trên ảnh đã có sẵn trong log.
+- **Dùng tiếp ở các buổi sau:** Day 22 (buổi 07, 3D perception) dùng lại K, T và phép chiếu LiDAR lên ảnh. Buổi 09 (ước lượng trạng thái) dùng lại phần trôi IMU và mất GNSS của CP1. Tệp `results/calib_corrected.json` theo định dạng mô tả trong [docs/CONTRACTS.md](docs/CONTRACTS.md).
 
 ## Giới hạn
 
-Dữ liệu là mô phỏng: cọc phản quang đứng yên thay cho người đi bộ (để mọi lệch đến từ cảm biến), LiDAR đã được phân đoạn sẵn (mỗi điểm có nhãn cọc hoặc tường), odometry coi là pose tham chiếu. Phần stretch S1 dùng dữ liệu thật nuScenes-mini.
+Dữ liệu là mô phỏng. Các cọc phản quang đứng yên thay cho người đi bộ, để mọi sai lệch chỉ đến từ cảm biến. Điểm LiDAR đã được phân đoạn sẵn: mỗi điểm có nhãn thuộc cọc nào hoặc thuộc tường. Odometry được coi là pose chuẩn. Phần stretch ST1 dùng dữ liệu thật nuScenes-mini.

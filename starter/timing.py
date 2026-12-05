@@ -1,7 +1,8 @@
 """CP5 · Thời gian (slide 41–50, 52).
 
-Mỗi điểm LiDAR được đo lúc  t_point = scan_stamp − tau + t_rel,  trong đó tau là độ lệch timestamp cần tìm
-(driver gắn mốc lúc nhận). Camera đo lúc t_meas (giữa phơi sáng).
+Mỗi điểm LiDAR được đo lúc t_point = scan_stamp − tau + t_rel. Driver gắn scan_stamp lúc nhận dữ liệu,
+nên scan_stamp trễ hơn thời điểm bắt đầu thật của vòng quét một khoảng tau; tau là đại lượng cần tìm.
+Camera đo lúc t_meas (giữa lúc phơi sáng).
 odom: dict các mảng t, x, y, yaw (100 Hz) là pose của {B} trong {W}.
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ class ExtrapolationError(ValueError):
 def interp_pose(t_query, odom: dict):
     """Pose (x, y, yaw) của robot tại t_query (vô hướng hoặc mảng), nội suy tuyến tính theo timestamp.
 
-    yaw phải được unwrap trước khi nội suy (np.unwrap) để không nhảy qua ±π.
+    Phải unwrap yaw (np.unwrap) trước khi nội suy, để góc không bị nhảy 2π khi đi qua ±π.
     Ném ExtrapolationError nếu có t_query ngoài [odom["t"][0], odom["t"][-1]].
     Trả ba mảng cùng hình dạng với t_query.
     Ví dụ (slide 45): x = 1,00 tại 2,20 s; 1,30 tại 2,40 s → x(2,30) = 1,15.
@@ -41,9 +42,11 @@ def project_center_at_camera_time(c_L, t_point, t_cam, calib: dict, odom: dict) 
 
 
 def estimate_tau(log, calib: dict, grid_ms=None, segments=("S1", "S2", "S3")) -> tuple[float, dict]:
-    """Ước lượng tau (s): quét tau trên grid_ms (mặc định −50…250 ms, bước 2 ms), tính tau_cost cho từng đoạn,
-    cộng tổng bình phương sai số của mọi đoạn (tức sum(rms² · n)), lấy tau nhỏ nhất; rồi quét mịn ±3 ms
-    bước 0,25 ms quanh đó.
+    """Ước lượng tau (s).
+
+    Với mỗi tau trên grid_ms (mặc định −50…250 ms, bước 2 ms): gọi tau_cost cho từng đoạn, rồi cộng tổng bình
+    phương sai số của mọi đoạn, tức sum(rms² · n). Chọn tau cho tổng này nhỏ nhất. Sau đó quét mịn ±3 ms quanh
+    giá trị đó, bước 0,25 ms.
 
     Trả (tau_s, curves) với curves = {"grid_ms": [...], "<đoạn>": [rms...], "total": [rms...]}
     (đường cost trên lưới thô, rms tính bằng px).

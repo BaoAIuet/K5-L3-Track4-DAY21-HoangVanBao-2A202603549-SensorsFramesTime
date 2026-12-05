@@ -53,7 +53,7 @@ def test_chain_order_b2():
     A = frames.make_T(frames.rot_z(np.pi / 2), [1.0, 0.0, 0.0])
     B = frames.make_T(np.eye(3), [0.0, 2.0, 0.0])
     assert frames.chain(A, B) == pytest.approx(A @ B), \
-        "chain(A, B) phải bằng A @ B: đọc từ phải sang trái, B áp trước (lỗi cài sẵn B2)"
+        "chain(A, B) phải bằng A @ B: phép bên phải (B) được áp dụng trước (lỗi cài sẵn B2)"
 
 
 def test_R_B_from_C_slide29_b3():

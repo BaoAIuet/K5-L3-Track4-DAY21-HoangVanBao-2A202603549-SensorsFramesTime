@@ -1,1 +1,1 @@
-"""Mã học viên của lab t4d21: các tệp trong thư mục này là tệp được sửa."""
+"""Mã của học viên, lab t4d21. Bạn viết bài trong các tệp của thư mục này."""

@@ -8,7 +8,7 @@ from conftest import LAB
 pytestmark = pytest.mark.stretch
 
 
-@pytest.mark.parametrize("sid", ["S1", "S2", "S3"])
+@pytest.mark.parametrize("sid", ["ST1", "ST2", "ST3"])
 def test_stretch_json(sid):
     p = LAB / "results" / f"stretch_{sid}.json"
     if not p.exists():

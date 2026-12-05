@@ -1,60 +1,82 @@
 # Checkpoints
 
-Mỗi CP: cần làm · sản phẩm · cần hiểu · tự kiểm tra · phút · commit. Hết mỗi CP thì commit với thông điệp ghi ở cuối mục.
+Lab gồm 7 checkpoint (CP0–CP6), làm theo thứ tự. Mỗi CP ghi: việc cần làm, sản phẩm, điều cần hiểu, lệnh tự kiểm tra và thông điệp commit. Làm xong CP nào thì commit ngay với thông điệp ghi ở cuối mục đó.
 
-**Nếu bị chậm:** sau 120 phút mà chưa xong CP3, chạy `python run.py hint CP3` và hỏi giảng viên. CP4–CP5 cần CP2–CP3 đúng; điểm của CP4–CP5 chiếm 32/70 điểm máy chấm nên ưu tiên đi tới CP5 hơn là làm hoàn hảo CP1. Lab không có bản tham chiếu của CP2–CP3 để mượn.
+**Nếu bị chậm:** sau 120 phút mà chưa xong CP3, chạy `python run.py hint CP3` và hỏi giảng viên. CP4 và CP5 dùng mã của CP2 và CP3, nên hai CP này phải đúng trước. Lab không phát mã mẫu của CP2–CP3. CP4 và CP5 chiếm 32/70 điểm máy chấm, vì vậy hãy ưu tiên làm tới CP5 thay vì cố làm hoàn hảo CP1.
 
 ## CP0 · Môi trường và dự đoán (10 phút)
 
-- **Cần làm:** ghi MSHV vào `MSHV.txt`; `python run.py gen-data`; `python run.py preflight`; `python run.py init-report`; điền mục **1. Dự đoán** trong `submission/REPORT.md` (6 câu) trước khi viết mã.
+- **Cần làm:**
+  1. Ghi MSHV vào `MSHV.txt`.
+  2. Chạy lần lượt `python run.py gen-data`, `python run.py preflight`, `python run.py init-report`.
+  3. Điền mục **1. Dự đoán** (6 câu) trong `submission/REPORT.md`. Điền trước khi viết mã.
 - **Sản phẩm:** `data/my_log/` (không commit), `results/preflight.json`, mục Dự đoán đã điền.
-- **Cần hiểu:** log của mỗi MSHV có tham số riêng; dự đoán sai vẫn được điểm nếu ghi trung thực.
-- **Tự kiểm tra:** `python run.py check CP0` → mọi dòng `ĐẠT`.
+- **Cần hiểu:** log của mỗi MSHV có tham số riêng. Dự đoán sai vẫn được điểm nếu bạn ghi trung thực.
+- **Tự kiểm tra:** `python run.py check CP0`, mọi dòng phải báo `ĐẠT`.
 - **Commit:** `CP0: setup and predictions`
 
 ## CP1 · Cảm biến (25 phút)
 
 - **Cần làm:** 4 TODO trong `starter/sensors.py`: `stream_stats`, `sample_age`, `integrate_gyro`, `dead_reckon`.
-- **Sản phẩm:** 6 test CP1 qua; sau `python run.py all` có `results/cp1_sensors.json`, `results/fig_cp1_drift.png`.
-- **Cần hiểu:** log camera có 2 khung bị rơi và GNSS mất 3 s dưới mái che, `stream_stats` phải thấy cả hai; vì sao Δp(2t) = 4·Δp(t); nguồn nào đáng tin khi mất GNSS 30 s.
+- **Sản phẩm:** qua cả 6 test của CP1. Chạy `python run.py all` để sinh `results/cp1_sensors.json` và `results/fig_cp1_drift.png`. Lúc này các CP sau báo `CHƯA LÀM`, như vậy là bình thường.
+- **Cần hiểu:**
+  - Log camera có 2 khung ảnh bị mất, và GNSS mất tín hiệu 3 s khi robot đi dưới mái che. `stream_stats` phải phát hiện được cả hai.
+  - Khi tích phân hai lần gia tốc có bias, sai số vị trí tăng theo t²: thời gian gấp đôi thì sai số gấp bốn, Δp(2t) = 4·Δp(t).
+  - Khi mất GNSS 30 s, nguồn nào đáng tin nhất.
 - **Tự kiểm tra:** `python run.py check CP1`.
 - **Commit:** `CP1: sensor streams and drift`
 
 ## CP2 · Camera → pixel (30 phút)
 
-- **Cần làm:** 5 TODO trong `starter/camera.py`: `project`, `backproject`, `ray`, `depth_from_ground`, `reprojection_rmse`. Hàm cho sẵn `normalize` có **một lỗi cài sẵn (B1)**: tìm bằng test, sửa, ghi vào báo cáo.
-- **Sản phẩm:** 8 test CP2 qua.
-- **Cần hiểu:** một pixel là một tia, không phải một điểm; Z nằm ở mẫu số; vì sao test với ảnh vuông không bắt được B1.
+- **Cần làm:** 5 TODO trong `starter/camera.py`: `project`, `backproject`, `ray`, `depth_from_ground`, `reprojection_rmse`. Hàm cho sẵn `normalize` có **một lỗi cài sẵn (B1)**: chạy test để tìm ra lỗi, sửa lỗi, rồi ghi vào báo cáo.
+- **Sản phẩm:** qua cả 8 test của CP2.
+- **Cần hiểu:**
+  - Một pixel chỉ cho biết một tia nhìn, không cho biết một điểm 3D cụ thể.
+  - Z nằm ở mẫu số của phép chiếu.
+  - Vì sao test dùng ảnh vuông không phát hiện được lỗi B1.
 - **Tự kiểm tra:** `python run.py check CP2`.
 - **Commit:** `CP2: pinhole camera`
 
 ## CP3 · Hệ toạ độ (30 phút)
 
-- **Cần làm:** 4 TODO trong `starter/frames.py`: `make_T`, `rot_z`, `inv_T` (dạng đóng, không dùng `np.linalg.inv`), `lidar_to_camera_T`. Hàm cho sẵn `chain` và `R_B_from_C` có **mỗi hàm một lỗi cài sẵn (B2, B3)**.
-- **Sản phẩm:** 9 test CP3 qua.
-- **Cần hiểu:** đọc `T_a_b` là "đưa điểm từ b sang a"; nối chuỗi đọc từ phải sang trái; trục body (x trước, y trái, z lên) khác trục optical (x phải, y xuống, z trước).
+- **Cần làm:** 4 TODO trong `starter/frames.py`: `make_T`, `rot_z`, `inv_T` (tính bằng công thức, không dùng `np.linalg.inv`), `lidar_to_camera_T`. Hai hàm cho sẵn `chain` và `R_B_from_C`, mỗi hàm có **một lỗi cài sẵn** (B2 và B3).
+- **Sản phẩm:** qua cả 9 test của CP3.
+- **Cần hiểu:**
+  - `T_a_b` đưa toạ độ của một điểm từ hệ b sang hệ a.
+  - Trong một tích nhiều ma trận, phép biến đổi bên phải được áp dụng trước.
+  - Trục body (x ra trước, y sang trái, z lên) khác trục optical của camera (x sang phải, y xuống, z ra trước).
 - **Tự kiểm tra:** `python run.py check CP3`.
 - **Commit:** `CP3: frames and chains`
 
 ## CP4 · Lệch khi đứng yên (40 phút)
 
-- **Cần làm:** 3 TODO trong `starter/extrinsics.py`: `pole_residuals`, `classify_offset`, `refine_extrinsics`. Chạy `python run.py all`.
-- **Sản phẩm:** 5 test CP4 qua; `results/cp4_extrinsics.json`, `results/calib_corrected.json`, `results/fig_cp4_du_vs_Z.png`.
-- **Cần hiểu:** ở đoạn S0 robot đứng yên nên độ trễ không gây lệch; lệch xoay cho Δu không đổi theo khoảng cách, lệch dời cho Δu giảm theo 1/Z; chỉ ᶜT_L quan sát được nên lab quy ước sửa ᴮT_L.
-- **Tự kiểm tra:** `python run.py check CP4`; trên log riêng, `rms_after_px` trong `results/cp4_extrinsics.json` < 1 px.
+- **Cần làm:** 3 TODO trong `starter/extrinsics.py`: `pole_residuals`, `classify_offset`, `refine_extrinsics`. Sau đó chạy `python run.py all`.
+- **Sản phẩm:** qua cả 5 test của CP4; có `results/cp4_extrinsics.json`, `results/calib_corrected.json`, `results/fig_cp4_du_vs_Z.png`.
+- **Cần hiểu:**
+  - Ở đoạn S0 robot đứng yên, nên độ trễ thời gian không gây lệch.
+  - Lệch xoay làm Δu gần như không đổi theo khoảng cách; lệch tịnh tiến làm Δu giảm theo 1/Z.
+  - Từ camera và LiDAR, ta chỉ đo được phép biến đổi giữa hai cảm biến (ᶜT_L). Vì vậy lab quy ước giữ nguyên ᴮT_C và chỉ sửa ᴮT_L.
+- **Tự kiểm tra:** `python run.py check CP4`. Sau khi chạy `python run.py all`, trường `rms_after_px` trong `results/cp4_extrinsics.json` phải nhỏ hơn 1 px.
 - **Commit:** `CP4: extrinsics diagnosis`
 
 ## CP5 · Thời gian (50 phút)
 
-- **Cần làm:** 5 TODO trong `starter/timing.py`: `interp_pose`, `project_center_at_camera_time`, `estimate_tau`, `world_shift`, `deskew_scan`. Hàm cho sẵn `camera_time` có **một lỗi cài sẵn (B4)**. Chạy lại `python run.py all`.
-- **Sản phẩm:** 7 test CP5 qua; `results/cp5_time.json`, `results/cp5_deskew.json`, `results/fig_cp5_cost.png`, `results/fig_cp5_deskew.png`.
-- **Cần hiểu:** τ không quan sát được khi đứng yên, quan sát yếu khi đi thẳng chậm, quan sát rõ khi quay; độ dời ở 0,75 m/s bằng khoảng một nửa ở 1,5 m/s; deskew chỉ sửa méo trong một vòng quét. Nếu CP4 chưa xong, `run.py all` dùng calib khai báo và τ sẽ lệch: giải thích vì sao trong báo cáo.
+- **Cần làm:** 5 TODO trong `starter/timing.py`: `interp_pose`, `project_center_at_camera_time`, `estimate_tau`, `world_shift`, `deskew_scan`. Hàm cho sẵn `camera_time` có **một lỗi cài sẵn (B4)**. Xong thì chạy lại `python run.py all`.
+- **Sản phẩm:** qua cả 7 test của CP5; có `results/cp5_time.json`, `results/cp5_deskew.json`, `results/fig_cp5_cost.png`, `results/fig_cp5_deskew.png`.
+- **Cần hiểu:**
+  - Khi robot đứng yên thì không đo được τ; khi chạy thẳng chậm thì đo được nhưng kém chính xác; khi quay thì đo rõ nhất.
+  - Độ dịch của cọc ở 0,75 m/s chỉ bằng khoảng một nửa ở 1,5 m/s.
+  - Deskew chỉ sửa được méo trong phạm vi một vòng quét.
+  - Nếu chưa xong CP4, `run.py all` dùng calib ban đầu (chưa sửa) và τ sẽ bị lệch. Hãy giải thích lý do trong báo cáo.
 - **Tự kiểm tra:** `python run.py check CP5`.
 - **Commit:** `CP5: timing and deskew`
 
 ## CP6 · Báo cáo (25 phút)
 
-- **Cần làm:** điền `submission/REPORT.md` và `submission/REFLECTION.md`; chạy `python evaluate.py` để xem điểm D công khai; `python run.py submit-check`.
-- **Sản phẩm:** báo cáo không còn `_(điền)_`; `results/` đầy đủ, sinh từ log của chính MSHV.
-- **Tự kiểm tra:** `python run.py submit-check` in `SẴN SÀNG NỘP`.
+- **Cần làm:**
+  1. Điền `submission/REPORT.md` và `submission/REFLECTION.md`.
+  2. Chạy `python evaluate.py` để xem điểm D chấm thử trên dữ liệu công khai (không phải điểm chính thức).
+  3. Chạy `python run.py submit-check`.
+- **Sản phẩm:** báo cáo không còn ô `_(điền)_`; `results/` đầy đủ và được sinh từ log của chính MSHV của bạn.
+- **Tự kiểm tra:** `python run.py submit-check` phải in `SẴN SÀNG NỘP`. Sau đó commit, push và nộp link cùng commit SHA theo [SUBMISSION.md](SUBMISSION.md).
 - **Commit:** `CP6: report`

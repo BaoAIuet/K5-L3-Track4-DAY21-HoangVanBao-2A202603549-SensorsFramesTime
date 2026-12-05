@@ -1,4 +1,4 @@
-"""CP5 · Thời gian (slide 41–50). Fixture P1: τ = 100 ms (giống deck)."""
+"""CP5 · Thời gian (slide 41–50). Fixture P1: τ = 100 ms (giống ví dụ trong slide)."""
 import numpy as np
 import pytest
 
@@ -22,7 +22,7 @@ def test_interp_pose_yaw_wrap():
     t = np.array([0.0, 0.1])
     odom = {"t": t, "x": np.zeros(2), "y": np.zeros(2), "yaw": np.array([3.1, -3.1])}
     _, _, yaw = timing.interp_pose(np.array([0.05]), odom)
-    assert np.cos(yaw[0]) == pytest.approx(-1.0, abs=1e-3), "nội suy qua ±π phải đi đường ngắn (np.unwrap)"
+    assert np.cos(yaw[0]) == pytest.approx(-1.0, abs=1e-3), "nội suy yaw qua ±π phải đi theo cung ngắn nhất (dùng np.unwrap)"
 
 
 def test_camera_time_b4():

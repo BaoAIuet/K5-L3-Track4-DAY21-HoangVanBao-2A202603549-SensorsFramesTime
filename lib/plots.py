@@ -45,7 +45,7 @@ def du_vs_Z(res, cls, path):
     ax.axhline(0, color=C4, lw=0.8)
     ax.set_xlabel("1/Z (1/m)")
     ax.set_ylabel("du = u_LiDAR − u_camera (px)")
-    ax.set_title("CP4 · Lệch xoay (hằng số) và lệch dời (∝ 1/Z)")
+    ax.set_title("CP4 · Lệch xoay (hằng số) và lệch tịnh tiến (∝ 1/Z)")
     ax.legend(frameon=False, loc="best")
     _save(fig, path)
 

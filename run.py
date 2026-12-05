@@ -1,13 +1,13 @@
 """CLI duy nhất của lab t4d21.
 
-    python run.py preflight [--json]     kiểm Python, gói, MSHV, dữ liệu
+    python run.py preflight [--json]     kiểm tra Python, các gói, MSHV, dữ liệu
     python run.py gen-data [--mshv X]    sinh log riêng vào data/my_log/
     python run.py check CP<n>            chạy test của một checkpoint
     python run.py test                   chạy toàn bộ test công khai
     python run.py all                    chạy CP1–CP5 trên log riêng, ghi results/
     python run.py hint CP<n>             in gợi ý của checkpoint (GUIDE.md)
-    python run.py init-report            chép template báo cáo sang submission/
-    python run.py submit-check           kiểm trước khi nộp
+    python run.py init-report            chép mẫu báo cáo sang submission/
+    python run.py submit-check           kiểm tra trước khi nộp
     python run.py clean                  xoá tệp tạm (không xoá results/, submission/)
 
 Mã thoát: 0 OK · 1 chưa đạt/thiếu điều kiện · 2 lỗi dùng lệnh.
@@ -66,7 +66,7 @@ def cmd_preflight(args) -> int:
     if (MY_LOG / "meta.json").exists():
         from lib.io import check_hashes
         meta = json.loads((MY_LOG / "meta.json").read_text(encoding="utf-8"))
-        add("data/my_log hash", not check_hashes(MY_LOG), "log bị sửa: chạy lại python run.py gen-data")
+        add("data/my_log hash", not check_hashes(MY_LOG), "log đã bị thay đổi: chạy lại python run.py gen-data")
         add("data/my_log khớp MSHV", meta.get("mshv") == m, "log sinh từ MSHV khác: chạy lại python run.py gen-data")
     else:
         add("data/my_log", False, "chưa có log: chạy python run.py gen-data")
@@ -231,7 +231,7 @@ def cmd_all(args) -> int:
         if status.get("CP4") == "ok" and corrected.exists():
             cal, used = load_calib(corrected), "results/calib_corrected.json"
         else:
-            cal, used = log.calib, "calib.json (khai báo, CP4 chưa xong: τ sẽ lệch)"
+            cal, used = log.calib, "calib.json (ban đầu, chưa sửa vì CP4 chưa xong: τ sẽ lệch)"
         tau, curves = timing.estimate_tau(log, cal)
         out = {"tau_ms": tau * 1000, "calib_used": used, "curves": curves,
                "world_shift_tau0": timing.world_shift(log, cal, 0.0),
@@ -298,12 +298,12 @@ def cmd_submit_check(args) -> int:
     for p in list(SUB.rglob("*")) + list(RES.glob("*.json")) + [LAB / "MSHV.txt"]:
         if p.is_file() and p.suffix in (".md", ".json", ".txt") and SECRET.search(p.read_text(encoding="utf-8",
                                                                                                errors="ignore")):
-            problems.append(f"có chuỗi giống secret trong {p.relative_to(LAB)}")
+            problems.append(f"có chuỗi giống khoá bí mật (API key, token) trong {p.relative_to(LAB)}")
     for p in problems:
         print(f"CHƯA ĐẠT {p}")
     if problems:
         return 1
-    print("SẴN SÀNG NỘP (không phải điểm chính thức)")
+    print("SẴN SÀNG NỘP (lệnh này chỉ kiểm tra hồ sơ, không chấm điểm)")
     return 0
 
 

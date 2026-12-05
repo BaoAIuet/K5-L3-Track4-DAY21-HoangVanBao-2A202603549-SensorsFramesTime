@@ -1,28 +1,28 @@
-# Hợp đồng: dữ liệu, hàm, mã thoát
+# Đặc tả: dữ liệu, hàm, mã thoát
 
-## Tệp học viên sửa
+## Tệp bạn được sửa
 
 - `starter/sensors.py`, `starter/camera.py`, `starter/frames.py`, `starter/extrinsics.py`, `starter/timing.py`
 - `submission/*`, `stretch/*`, `MSHV.txt`
 - `results/*`: chỉ sinh bằng `python run.py all`
 
-Mọi tệp còn lại có trong `FROZEN.sha256`.
+Mọi tệp còn lại bị khoá, hash nằm trong `FROZEN.sha256`.
 
 ## Log (`data/my_log/`, `tests/fixtures/P*/`)
 
 | Tệp | Nội dung |
 |---|---|
 | `meta.json` | `lab`, `generator_version`, `mshv`, `seed`, `segments` {S0..S3: [t0, t1]}, `poles` [{id, x, y}], `wall_y`, `files` {tên: sha256} |
-| `calib.json` | `K` (3×3), `dist` (5, toàn 0), `width`, `height`, `T_B_L` (khai báo, 4×4), `T_B_C` (4×4), `cam_height`, `pole_radius`, `ref_height` |
-| `camera.csv` | `t_meas, t_recv, pole_id, u, v, v_foot`: một dòng cho mỗi cọc thấy được trong mỗi khung; (u, v) là trục cọc ở độ cao 0,9 m; `v_foot` là chân cọc, NaN nếu ra ngoài ảnh |
+| `calib.json` | `K` (3×3), `dist` (5, toàn 0), `width`, `height`, `T_B_L` (giá trị ban đầu, chưa sửa, 4×4), `T_B_C` (4×4), `cam_height`, `pole_radius`, `ref_height` |
+| `camera.csv` | `t_meas, t_recv, pole_id, u, v, v_foot`: một dòng cho mỗi cọc thấy được trong mỗi khung ảnh; (u, v) là toạ độ pixel của điểm trên trục cọc ở độ cao 0,9 m; `v_foot` là hàng pixel của chân cọc, NaN nếu chân cọc nằm ngoài ảnh |
 | `camera_frames.csv` | `t_meas, t_recv` của mọi khung ảnh (kể cả khung không thấy cọc) |
 | `lidar.npz` | `points` (N, 4) x, y, z trong {L} và t_rel (s từ đầu vòng quét); `label` (N) 0 = tường, k = cọc k; `scan_id` (N); `scan_stamp` (S) |
 | `odom.csv` | `t, x, y, yaw`: pose {B} trong {W}, 100 Hz |
 | `imu.csv` | `t, gyro_z, acc_x`, 200 Hz, có bias |
-| `gnss.csv` | `t, x, y`, 10 Hz, σ 1,5 m, mất 12–15 s |
-| `outage.npz` | log phụ 30 s đi thẳng 1,5 m/s, mất GNSS từ t = 0: `t_imu, acc_x, t_enc, enc_dist, v0, p0, gnss_last, true_final` |
+| `gnss.csv` | `t, x, y`, 10 Hz, độ lệch chuẩn 1,5 m, mất tín hiệu từ giây 12 đến giây 15 |
+| `outage.npz` | log phụ 30 s, robot đi thẳng 1,5 m/s, mất GNSS từ t = 0: `t_imu, acc_x, t_enc, enc_dist, v0, p0, gnss_last, true_final` |
 
-## Chữ ký hàm
+## Hàm: đầu vào và đầu ra
 
 | Hàm | Vào | Ra |
 |---|---|---|
@@ -46,9 +46,9 @@ Mọi tệp còn lại có trong `FROZEN.sha256`.
 | `timing.world_shift(log, calib, tau)` | | dict `dx_S1_m, dx_S2_m, v_S1, v_S2, ratio, tau_S1_ms, tau_S2_ms` |
 | `timing.deskew_scan(points_L, t_rel, t0, calib, odom)` | (N, 3), (N,) | (N, 3) trong {B} tại t0 |
 
-## `results/calib_corrected.json` (bàn giao cho Day 22)
+## `results/calib_corrected.json` (dùng tiếp ở Day 22)
 
-Cùng schema với `calib.json`; `T_B_L` đã sửa theo quy ước trong `docs/FRAMES.md`.
+Cùng định dạng với `calib.json`, chỉ khác `T_B_L` đã được sửa theo quy ước trong `docs/FRAMES.md`.
 
 ## Mã thoát
 

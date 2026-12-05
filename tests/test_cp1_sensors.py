@@ -1,4 +1,4 @@
-"""CP1 · Cảm biến: nhịp, tuổi số đo, trôi (slide 7–14)."""
+"""CP1 · Cảm biến: tần số lấy mẫu, độ cũ của mẫu, trôi của IMU (slide 7–14)."""
 import numpy as np
 import pytest
 
@@ -10,13 +10,13 @@ def test_stream_stats_example():
     assert s["n"] == 5
     assert s["rate_hz"] == pytest.approx(10.0), "rate_hz = 1 / chu kỳ trung vị"
     assert s["period_ms_median"] == pytest.approx(100.0)
-    assert len(s["gaps"]) == 1 and s["gaps"][0] == pytest.approx([0.2, 0.3]), "khe = dt > 1,5 lần chu kỳ trung vị"
+    assert len(s["gaps"]) == 1 and s["gaps"][0] == pytest.approx([0.2, 0.3]), "khoảng mất mẫu là chỗ dt > 1,5 lần chu kỳ trung vị"
 
 
 def test_stream_stats_camera_drops(p1):
     s = sensors.stream_stats(p1.camera_frames["t_meas"])
     assert s["rate_hz"] == pytest.approx(30.0, rel=0.01)
-    assert len(s["gaps"]) == 2, "log camera có đúng 2 khung bị rơi"
+    assert len(s["gaps"]) == 2, "log camera có đúng 2 khoảng mất khung ảnh"
     with pytest.raises(ValueError):
         sensors.stream_stats([1.0])
 

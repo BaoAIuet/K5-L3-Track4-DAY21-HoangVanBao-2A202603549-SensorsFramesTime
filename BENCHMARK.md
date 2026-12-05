@@ -4,17 +4,17 @@
 
 | Chỉ số | Định nghĩa | Ngưỡng |
 |---|---|---|
-| Δθ | θ ước lượng − θ thật (độ), θ là góc yaw cần quay ᴮT_L khai báo | ≤ 0,1° |
-| Δd | d ước lượng − d thật (m), dời theo trục y của {B} | ≤ 1 cm |
-| Δτ | τ ước lượng − τ thật (s), τ = scan_stamp − đầu vòng quét thật | ≤ 10 ms |
-| RMS tường | trung vị trên các vòng quét ở S3 của RMS khoảng cách tới đường thẳng fit (m), sau deskew | ≤ 3 cm |
+| Δθ | θ ước lượng − θ thật (độ). θ là góc yaw cần xoay thêm cho ᴮT_L ban đầu | ≤ 0,1° |
+| Δd | d ước lượng − d thật (m). d là độ dịch theo trục y của {B} | ≤ 1 cm |
+| Δτ | τ ước lượng − τ thật. τ = scan_stamp − thời điểm bắt đầu thật của vòng quét | ≤ 10 ms |
+| RMS tường | Sau deskew, với mỗi vòng quét ở S3, tính RMS khoảng cách từ điểm tường tới đường thẳng khớp nhất; lấy trung vị trên các vòng quét | ≤ 3 cm |
 
 ## Lý do chọn ngưỡng
 
-- 0,1° ứng với 1,4 px ở mọi khoảng cách (f = 800 px), gấp khoảng 3 lần nhiễu camera 0,5 px.
-- 1 cm ở 6 m ứng với 1,3 px.
-- 10 ms khi quay 90°/s ứng với khoảng 12,6 px gần tâm ảnh: thấy rõ trên đường cost; nhỏ hơn 30 ms của lỗi B4, nhỏ hơn độ lệch khi quên sửa extrinsics (11–22 ms).
-- 3 cm: nhiễu tầm của LiDAR mô phỏng là 2 cm; tường chưa deskew cong khoảng 14 cm.
+- 0,1°: ứng với 1,4 px ở mọi khoảng cách (f = 800 px), gấp khoảng 3 lần nhiễu camera (0,5 px).
+- 1 cm: ở khoảng cách 6 m ứng với 1,3 px.
+- 10 ms: khi robot quay 90°/s, lệch 10 ms ứng với khoảng 12,6 px gần tâm ảnh, thấy rõ trên đường cost. Ngưỡng này nhỏ hơn mức lệch 30 ms do lỗi B4 và mức lệch 11–22 ms khi quên sửa extrinsics, nên bắt được cả hai lỗi.
+- 3 cm: nhiễu khoảng cách của LiDAR mô phỏng là 2 cm, còn tường chưa deskew bị cong khoảng 14 cm.
 
 ## Số đo tham chiếu (lời giải tham chiếu, 50 seed ngẫu nhiên)
 
@@ -26,11 +26,11 @@ Lời giải tham chiếu của giảng viên chạy trên 50 log sinh với see
 | Δd (cm) | 0,05 | 0,12 | 0,13 | 0,13 |
 | Δτ, calib đúng (ms) | 0,11 | 0,28 | 0,31 | 0,32 |
 | Δτ, calib do CP4 sửa (ms) | 0,11 | 0,30 | 0,33 | 0,35 |
-| Δτ, calib khai báo chưa sửa (ms) | 10,9 | 17,6 | 20,0 | 21,8 |
+| Δτ, calib ban đầu chưa sửa (ms) | 10,9 | 17,6 | 20,0 | 21,8 |
 | RMS tường sau deskew (cm) | 1,66 | 1,68 | 1,68 | 1,68 |
 | RMS tường trước deskew (cm) | 14,0 | 14,2 | 14,2 | 14,2 |
 
-Phân vị 99 của lời giải tham chiếu đều dưới 50 % ngưỡng, nên ngưỡng giữ nguyên. Riêng d: `classify_offset` một mình (không quét lưới) thường đã lệch dưới 1 cm, vì vậy R5 không phân biệt được hai cách; θ vẫn đòi mô hình đúng.
+Phân vị 99 của lời giải tham chiếu đều dưới một nửa ngưỡng, nên giữ nguyên các ngưỡng. Riêng d: chỉ dùng `classify_offset` (không quét lưới) thì sai số thường đã dưới 1 cm, nên R5 không phân biệt được hai cách làm này. Với θ thì vẫn phải dùng mô hình đúng mới đạt.
 
 ## Thời gian chạy (laptop tham chiếu)
 

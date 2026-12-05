@@ -1,4 +1,4 @@
-"""CP1 · Cảm biến: nhịp, tuổi số đo, trôi (slide 7–14).
+"""CP1 · Cảm biến: tần số lấy mẫu, độ cũ của mẫu, trôi của IMU (slide 7–14).
 
 Mọi thời gian tính bằng giây, mọi mảng là numpy.
 """
@@ -15,17 +15,18 @@ def stream_stats(t) -> dict:
       rate_hz         1 / chu kỳ trung vị
       period_ms_median
       jitter_ms_p95   phân vị 95 của |dt - chu kỳ trung vị|, ms
-      gaps            danh sách [t_bắt_đầu, độ_dài_s] cho mỗi khoảng dt > 1,5 lần chu kỳ trung vị
-    Ca biên: ít hơn 2 mẫu thì ném ValueError.
+      gaps            danh sách [t_bắt_đầu, độ_dài_s], mỗi phần tử là một khoảng mất mẫu: chỗ có
+                      dt (khoảng cách giữa hai mẫu liên tiếp) > 1,5 lần chu kỳ trung vị
+    Trường hợp biên: có ít hơn 2 mẫu thì ném ValueError.
     Ví dụ: t = [0, 0.1, 0.2, 0.5, 0.6] → rate_hz = 10, gaps = [[0.2, 0.3]].
     """
     raise NotImplementedError("TODO CP1: stream_stats")
 
 
 def sample_age(t_stream, t_query) -> np.ndarray:
-    """Tuổi (s) của mẫu mới nhất có timestamp ≤ t_query, cho từng t_query.
+    """Độ cũ (s) của mẫu mới nhất có timestamp ≤ t_query, tính cho từng t_query.
 
-    NaN nếu chưa có mẫu nào trước t_query. Mẫu có timestamp đúng bằng t_query có tuổi 0.
+    Trả NaN nếu trước t_query chưa có mẫu nào. Mẫu có timestamp đúng bằng t_query có độ cũ 0.
     Ví dụ: t_stream = [0, 0.1, 0.2], t_query = [-0.05, 0.1, 0.27] → [nan, 0, 0.07].
     """
     raise NotImplementedError("TODO CP1: sample_age")

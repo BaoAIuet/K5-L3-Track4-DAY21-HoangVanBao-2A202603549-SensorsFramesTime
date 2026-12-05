@@ -6,9 +6,9 @@
 | numpy | 2.4.6 |
 | matplotlib | 3.11.2 (backend Agg, không mở cửa sổ) |
 | pytest | 8.4.2 |
-| Nguồn sự thật | `pyproject.toml` + `uv.lock`; `requirements.lock` sinh bằng `uv export --hashes` |
+| Phiên bản gói lấy từ | `pyproject.toml` + `uv.lock`; `requirements.lock` sinh bằng `uv export --hashes` |
 | Dịch vụ, cổng, Docker | không có |
 | LLM, key | không dùng |
 | Biến môi trường | không cần |
 
-Phiên bản đã cài và chạy ngày 2026-12-05 trên macOS arm64 (Python 3.12.15) và Linux x86_64 (Python 3.12.16 và 3.11.18, cả đường `uv` lẫn `pip --require-hashes`). Chưa chạy trên Windows. Thời gian chạy xem `BENCHMARK.md`.
+Phiên bản đã cài và chạy ngày 2026-12-05 trên macOS arm64 (Python 3.12.15) và Linux x86_64 (Python 3.12.16 và 3.11.18, cài bằng cả `uv` và `pip --require-hashes`). Chưa chạy trên Windows. Thời gian chạy xem `BENCHMARK.md`.

@@ -1,6 +1,6 @@
 """CP3 · Hệ toạ độ (slide 27–36, 40).
 
-Ký hiệu: T_a_b (4×4) đưa điểm viết trong hệ b sang hệ a: p_a = R·p_b + t.
+Ký hiệu: T_a_b (4×4) đổi toạ độ của một điểm từ hệ b sang hệ a: p_a = R·p_b + t.
 {W} thế giới, {B} đế robot (x ra trước, y sang trái, z lên), {L} LiDAR, {C} camera (optical).
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ def rot_z(psi) -> np.ndarray:
 
 
 def inv_T(T) -> np.ndarray:
-    """Nghịch đảo phép biến đổi cứng ở dạng đóng: [Rᵀ, −Rᵀt] (slide 34). Không dùng np.linalg.inv."""
+    """Nghịch đảo phép biến đổi cứng bằng công thức [Rᵀ, −Rᵀt] (slide 34). Không dùng np.linalg.inv."""
     raise NotImplementedError("TODO CP3: inv_T")
 
 
@@ -36,7 +36,7 @@ def lidar_to_camera_T(T_B_L, T_B_C) -> np.ndarray:
 
 # ---------------------------------------------------------------- cho sẵn
 def chain(*Ts) -> np.ndarray:
-    """Tích các phép biến đổi theo đúng thứ tự viết: chain(A, B, C) = A @ B @ C (slide 33). (cho sẵn)"""
+    """Nhân các phép biến đổi theo đúng thứ tự truyền vào: chain(A, B, C) = A @ B @ C (slide 33). (cho sẵn)"""
     out = np.eye(4)
     for T in Ts:
         out = np.asarray(T, float) @ out
