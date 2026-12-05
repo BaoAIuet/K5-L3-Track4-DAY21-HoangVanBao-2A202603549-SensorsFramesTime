@@ -1,0 +1,10 @@
+.venv*
+.env
+.work/
+runs/
+.cache/
+.pytest_cache/
+__pycache__/
+*.pyc
+data/my_log/
+results/preflight.json

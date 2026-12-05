@@ -1,0 +1,4 @@
+{
+  "P1": {"seed": 101, "theta_deg": 1.0, "d_m": 0.05, "tau_s": 0.100, "gyro_bias": 0.01, "acc_bias": 0.05, "enc_scale": 1.01, "s3_duration": 4.0},
+  "P2": {"seed": 102, "theta_deg": -0.7, "d_m": -0.03, "tau_s": 0.080, "gyro_bias": -0.008, "acc_bias": 0.04, "enc_scale": 1.007, "s3_duration": 4.0}
+}

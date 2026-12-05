@@ -1,0 +1,67 @@
+{
+  "lab": "t4d21",
+  "generator_version": "1.0.0",
+  "mshv": null,
+  "seed": 101,
+  "segments": {
+    "S0": [
+      0.2,
+      4.8
+    ],
+    "S1": [
+      5.6,
+      10.7
+    ],
+    "S2": [
+      11.3,
+      16.4
+    ],
+    "S3": [
+      17.35,
+      20.65
+    ]
+  },
+  "poles": [
+    {
+      "id": 1,
+      "x": 6.0,
+      "y": -1.0
+    },
+    {
+      "id": 2,
+      "x": 10.0,
+      "y": 1.2
+    },
+    {
+      "id": 3,
+      "x": 20.0,
+      "y": -1.5
+    },
+    {
+      "id": 4,
+      "x": 25.0,
+      "y": 2.0
+    },
+    {
+      "id": 5,
+      "x": 30.0,
+      "y": -3.0
+    },
+    {
+      "id": 6,
+      "x": 35.0,
+      "y": 0.5
+    }
+  ],
+  "wall_y": 5.0,
+  "files": {
+    "calib.json": "d40bfd74da8c6aeba3967a4f08c8326db153031623032c2956f5f4b98b86aaa9",
+    "camera.csv": "91f42b72dc39b2152872ad115c8a320be16f5264606301609cb7795ca7c6524b",
+    "camera_frames.csv": "6042b43ec5d3d0322bc27a6294335bf2dd85d7f540042aaae4bbae8b81eceb8e",
+    "lidar.npz": "5654b9cc6f99d83f0c507b49f9ba0acef26031497988ac565579251ea5151a2f",
+    "odom.csv": "9c22d053a0802f59f68686a8dde7d6e5eb71e6d70d989f80200e903c0e445fff",
+    "imu.csv": "c1c15d1444f351c4628c6fef9a6bead0ae1a314683fc411ca3f47231496016ca",
+    "gnss.csv": "b70da44922c2910d137775983bc3373fbdaefd5a27034e40c6fa1778aa50ba1e",
+    "outage.npz": "a5c0a363d7915700911cd2ea7b8e7d7eece6e2b2fa3e99c36a4c59ec77c10dc7"
+  }
+}
