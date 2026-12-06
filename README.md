@@ -13,7 +13,7 @@ Trong lab này, bạn tự viết từng bước của chuỗi xử lý: dữ li
 
 - 240 phút trên lớp: 10 phút khởi động với demo của buổi giảng, 210 phút làm phần chính (các checkpoint CP0–CP6), 20 phút dự phòng.
 - Điểm phần chính gồm 70 điểm máy chấm (D) và 30 điểm giảng viên chấm (J). Phần stretch cộng tối đa 10 điểm. Điểm cuối sau khi cộng bonus tối đa là 100. Chi tiết ở [RUBRIC.md](RUBRIC.md).
-- Điểm D chính thức được tính bằng cách chạy lại các hàm bạn viết trên **các log ẩn**, không lấy theo số bạn ghi trong báo cáo.
+- Điểm D chính thức được tính bằng cách chạy lại mã của bạn trên **bộ test ẩn và log ẩn**. Bạn có thể chạy `python evaluate.py` để xem điểm chấm thử trên dữ liệu công khai.
 
 ## Ký hiệu dùng trong lab
 
@@ -128,6 +128,5 @@ Dữ liệu là mô phỏng. Các cọc phản quang đứng yên thay cho ngư�
 
 ## Góp ý bài lab (30 giây)
 
-[Mở form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform).
-Chọn **L3 · Day21** hoặc **L4 · Day21** theo lớp và ghi **Track 4 · Sensors, Frames & Time**.
-Nếu form chưa có mục của lớp, gửi góp ý qua kênh lớp do Coach thông báo.
+- **L3** mở form, chọn **Track 4** và **L3 · Day21**. [Form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform)
+- **L4** gửi góp ý qua kênh lớp và ghi **L4 · Day21 · Track 4 · Sensors, Frames & Time**.
