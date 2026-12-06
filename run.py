@@ -34,6 +34,12 @@ CP_TESTS = {
     "CP1": ["tests/test_cp1_sensors.py"], "CP2": ["tests/test_cp2_camera.py"], "CP3": ["tests/test_cp3_frames.py"],
     "CP4": ["tests/test_cp4_extrinsics.py"], "CP5": ["tests/test_cp5_timing.py"],
 }
+PIPELINE_CPS = tuple(CP_TESTS)
+EVIDENCE_FILES = (
+    "cp1_sensors.json", "cp2_camera.json", "cp3_frames.json", "cp4_extrinsics.json",
+    "calib_corrected.json", "cp5_time.json", "cp5_deskew.json",
+    "fig_cp1_drift.png", "fig_cp4_du_vs_Z.png", "fig_cp5_cost.png", "fig_cp5_deskew.png",
+)
 SECRET = re.compile(r"(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)")
 
 
@@ -117,7 +123,7 @@ def cmd_check(args) -> int:
     if cp == "CP0":
         rc = cmd_preflight(argparse.Namespace(json=False))
         rep = SUB / "REPORT.md"
-        pred = rep.exists() and "_(điền)_" not in section(rep.read_text(encoding="utf-8"), "1. Dự đoán")
+        pred = rep.is_file() and predictions_complete(rep.read_text(encoding="utf-8"))
         print(f"{'ĐẠT     ' if pred else 'CHƯA ĐẠT'} mục Dự đoán trong submission/REPORT.md"
               + ("" if pred else "  → chạy python run.py init-report rồi điền 6 dự đoán"))
         return 0 if rc == 0 and pred else 1
@@ -138,6 +144,12 @@ def cmd_test(args) -> int:
 def section(text: str, title: str) -> str:
     m = re.search(rf"^##+ {re.escape(title)}.*?$(.*?)(?=^## |\Z)", text, re.S | re.M)
     return m.group(1) if m else ""
+
+
+def predictions_complete(text: str) -> bool:
+    rows = re.findall(r"^\s*\|\s*([1-6])\s*\|[^|\n]*\|([^\n]*)$", section(text, "1. Dự đoán"), re.M)
+    return (sorted(i for i, _ in rows) == list("123456")
+            and all(answer.strip().rstrip("|").strip() and "_(điền)_" not in answer for _, answer in rows))
 
 
 def cmd_hint(args) -> int:
@@ -165,7 +177,56 @@ def step(name, fn, status):
         traceback.print_exc(limit=3)
 
 
+def starter_hashes() -> dict[str, str]:
+    # Match the LF normalization in .gitattributes when the submission is cloned.
+    files = sorted((LAB / "starter").glob("*.py"))
+    return {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in files}
+
+
+def evidence_hash(path: Path) -> str:
+    payload = path.read_bytes()
+    if path.suffix == ".json":
+        # Git may normalize text line endings when a submission is cloned.
+        payload = payload.replace(b"\r\n", b"\n")
+        if not isinstance(json.loads(payload), dict):
+            raise ValueError("JSON phải chứa một object")
+    elif not payload.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("không đọc được chữ ký PNG")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def s0_cost_curve(log, calib, grid_ms, timing):
+    """Hold the same S0 matches throughout the sweep and stay within the odometry window."""
+    import numpy as np
+
+    grid = np.asarray(grid_ms, float) / 1000
+    pairs = timing.pair_frames(log, calib, "S0")
+    raw, cam = pairs["t_point_raw"], pairs["t_cam"]
+    first, last = log.odom["t"][[0, -1]]
+    keep = ((raw - grid.max() >= first) & (raw - grid.min() <= last)
+            & (cam >= first) & (cam <= last))
+    count = int(keep.sum())
+    if not count:
+        return [None] * len(grid), 0
+
+    c_l, raw, cam, actual = (pairs[key][keep] for key in ("c_L", "t_point_raw", "t_cam", "uv_cam"))
+    values = []
+    for tau in grid:
+        uv = timing.project_center_at_camera_time(c_l, raw - tau, cam, calib, log.odom)
+        sq_error = np.sum((uv - actual) ** 2, axis=1)
+        finite = sq_error[np.isfinite(sq_error)]
+        values.append(float(np.sqrt(finite.mean())) if finite.size else None)
+    return values, count
+
+
 def cmd_all(args) -> int:
+    RES.mkdir(exist_ok=True)
+    status_path = RES / "run_status.json"
+    status = dict.fromkeys(PIPELINE_CPS, "pending")
+    summary = {"mshv": read_mshv(), "status": status, "starter_sha256": starter_hashes()}
+    # Invalidate old evidence before loading the log or computing any new output.
+    status_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
     import numpy as np
 
     from lib import plots
@@ -173,18 +234,18 @@ def cmd_all(args) -> int:
     from starter import camera, extrinsics, frames, sensors, timing
 
     log = load_log(Path(args.log) if args.log else MY_LOG)
-    RES.mkdir(exist_ok=True)
-    status = {}
+    summary["log"] = str(log.path.relative_to(LAB)) if log.path.is_relative_to(LAB) else str(log.path)
+    summary["mshv"] = log.meta.get("mshv")
 
     def cp1():
         streams = {
-            "camera": sensors.stream_stats(timing.camera_time(log.camera_frames)),
+            "camera": sensors.stream_stats(log.camera_frames["t_meas"]),
             "lidar": sensors.stream_stats(log.lidar["scan_stamp"]),
             "odom": sensors.stream_stats(log.odom["t"]),
             "imu": sensors.stream_stats(log.imu["t"]),
             "gnss": sensors.stream_stats(log.gnss["t"]),
         }
-        tc = timing.camera_time(log.camera_frames)
+        tc = log.camera_frames["t_meas"]
         age = {k: float(np.nanpercentile(sensors.sample_age(t, tc), 95)) * 1000 for k, t in
                (("lidar", log.lidar["scan_stamp"]), ("odom", log.odom["t"]), ("gnss", log.gnss["t"]))}
         out = {"streams": streams, "age_at_camera_p95_ms": age, "outage": sensors.outage_report(log.outage),
@@ -233,7 +294,13 @@ def cmd_all(args) -> int:
         else:
             cal, used = log.calib, "calib.json (ban đầu, chưa sửa vì CP4 chưa xong: τ sẽ lệch)"
         tau, curves = timing.estimate_tau(log, cal)
-        out = {"tau_ms": tau * 1000, "calib_used": used, "curves": curves,
+        tau_initial = timing.estimate_tau(log, log.calib)[0] if status["CP4"] == "ok" else tau
+        s0, s0_count = s0_cost_curve(log, cal, curves["grid_ms"], timing)
+        curves = dict(curves, S0=s0)
+        delta = (tau_initial - tau) * 1000 if status["CP4"] == "ok" else None
+        out = {"tau_ms": tau * 1000, "tau_initial_calib_ms": tau_initial * 1000,
+               "tau_delta_initial_minus_corrected_ms": delta, "s0_curve_n_pairs": s0_count,
+               "calib_used": used, "curves": curves,
                "world_shift_tau0": timing.world_shift(log, cal, 0.0),
                "world_shift_tau_est": timing.world_shift(log, cal, tau),
                "rms_px_by_segment_tau0": {s: timing.tau_cost(log, cal, 0.0, s)[0] for s in ("S0", "S1", "S2", "S3")},
@@ -246,9 +313,19 @@ def cmd_all(args) -> int:
 
     for name, fn in (("CP1", cp1), ("CP2", cp2), ("CP3", cp3), ("CP4", cp4), ("CP5", cp5)):
         step(name, fn, status)
-    write_json(RES / "run_status.json", {"log": str(log.path.relative_to(LAB)) if log.path.is_relative_to(LAB)
-                                         else str(log.path), "mshv": log.meta.get("mshv"), "status": status})
-    return 0 if all(v == "ok" for v in status.values()) else 1
+    complete = all(v == "ok" for v in status.values())
+    if complete:
+        digests = {}
+        for name in EVIDENCE_FILES:
+            try:
+                digests[name] = evidence_hash(RES / name)
+            except (OSError, ValueError) as exc:
+                complete = False
+                print(f"LỖI      results/{name}: {exc}")
+        if complete:
+            summary["evidence_sha256"] = digests
+    write_json(status_path, summary)
+    return 0 if complete else 1
 
 
 # ---------------------------------------------------------------- báo cáo, nộp
@@ -280,21 +357,57 @@ def cmd_submit_check(args) -> int:
     if not valid_mshv(read_mshv()):
         problems.append("MSHV.txt trống hoặc sai định dạng")
     problems += [f"tệp frozen bị sửa: {p}" for p in frozen_bad()]
-    need = ["cp1_sensors.json", "cp2_camera.json", "cp3_frames.json", "cp4_extrinsics.json", "calib_corrected.json",
-            "cp5_time.json", "cp5_deskew.json", "fig_cp4_du_vs_Z.png", "fig_cp5_cost.png", "fig_cp5_deskew.png",
-            "run_status.json"]
-    problems += [f"thiếu results/{n}: chạy python run.py all" for n in need if not (RES / n).exists()]
-    if (RES / "run_status.json").exists():
-        st = json.loads((RES / "run_status.json").read_text(encoding="utf-8"))
-        if st.get("mshv") != read_mshv():
-            problems.append("results/ được sinh từ log của MSHV khác: chạy lại gen-data và all")
+    problems += [f"thiếu results/{name}: chạy python run.py all"
+                 for name in (*EVIDENCE_FILES, "run_status.json") if not (RES / name).is_file()]
+    status_path = RES / "run_status.json"
+    if status_path.is_file():
+        try:
+            st = json.loads(status_path.read_text(encoding="utf-8"))
+            statuses = st["status"]
+            if not isinstance(statuses, dict):
+                raise ValueError("status phải là object")
+        except (OSError, ValueError, KeyError, TypeError):
+            problems.append("không đọc được results/run_status.json: chạy lại python run.py all")
+        else:
+            if st.get("mshv") != read_mshv():
+                problems.append("results/ được sinh từ log của MSHV khác: chạy lại gen-data và all")
+            incomplete = [cp for cp in PIPELINE_CPS if statuses.get(cp) != "ok"]
+            if incomplete:
+                problems.append(f"lượt chạy gần nhất chưa hoàn tất {', '.join(incomplete)}: chạy lại python run.py all")
+            if st.get("starter_sha256") != starter_hashes():
+                problems.append("mã starter/ đã đổi hoặc kết quả dùng định dạng cũ: chạy lại python run.py all")
+            if not incomplete:
+                expected = st.get("evidence_sha256")
+                if not isinstance(expected, dict):
+                    problems.append("thiếu dấu vân tay kết quả: chạy lại python run.py all")
+                else:
+                    for name in EVIDENCE_FILES:
+                        path = RES / name
+                        if not path.is_file():
+                            continue
+                        try:
+                            digest = evidence_hash(path)
+                        except (OSError, ValueError) as exc:
+                            problems.append(f"results/{name} bị hỏng ({exc}): chạy lại python run.py all")
+                        else:
+                            if digest != expected.get(name):
+                                problems.append(f"results/{name} đã đổi sau lượt chạy: chạy lại python run.py all")
     for f in ("REPORT.md", "REFLECTION.md"):
         p = SUB / f
-        if not p.exists():
+        if not p.is_file():
             problems.append(f"thiếu submission/{f}: chạy python run.py init-report")
-        elif "_(điền)_" in p.read_text(encoding="utf-8"):
-            n = p.read_text(encoding="utf-8").count("_(điền)_")
-            problems.append(f"submission/{f} còn {n} ô _(điền)_")
+            continue
+        try:
+            body = p.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError):
+            problems.append(f"không đọc được submission/{f}: lưu tệp ở định dạng UTF-8")
+            continue
+        if not body.strip():
+            problems.append(f"submission/{f} còn trống")
+        else:
+            n = body.count("_(điền)_")
+            if n:
+                problems.append(f"submission/{f} còn {n} ô _(điền)_")
     for p in list(SUB.rglob("*")) + list(RES.glob("*.json")) + [LAB / "MSHV.txt"]:
         if p.is_file() and p.suffix in (".md", ".json", ".txt") and SECRET.search(p.read_text(encoding="utf-8",
                                                                                                errors="ignore")):

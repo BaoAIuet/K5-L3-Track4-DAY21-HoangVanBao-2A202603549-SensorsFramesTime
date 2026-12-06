@@ -1,12 +1,8 @@
 # Báo cáo Lab Day 21: Cảm biến, hệ toạ độ và thời gian
 
-- MSHV: _(điền)_
-- Họ tên: _(điền)_
-- Commit nộp: _(điền)_
-
 ## 1. Dự đoán
 
-Điền mục này **trước** khi viết mã CP4–CP5, và không sửa lại sau đó. Bạn sẽ đối chiếu dự đoán với kết quả ở mục 6.
+Điền mục này **trước** khi viết mã, và không sửa lại sau đó. Bạn sẽ đối chiếu dự đoán với kết quả ở mục 6.
 
 | # | Câu hỏi | Dự đoán và lý do |
 |---|---|---|
@@ -44,9 +40,9 @@ Hình dẫn chứng: `results/fig_cp4_du_vs_Z.png`, `results/fig_cp5_cost.png`.
 ## 4. Đo được và không đo được
 
 1. Vì sao từ dữ liệu này chỉ xác định được ᶜT_L, mà không tách được lỗi của ᴮT_L với lỗi của ᴮT_C? _(điền)_
-2. Vì sao đường cost theo τ phẳng ở S0, đáy thoải ở S2 và đáy nhọn ở S3? Dẫn số RMS của từng đoạn trong `results/cp5_time.json`. _(điền)_
+2. Vì sao đường cost theo τ phẳng ở S0, đáy thoải ở S2 và đáy nhọn ở S3? Dẫn đường `curves.S0`–`curves.S3` trong `results/cp5_time.json` và hình cost. _(điền)_
 3. Nếu chỉ có log đứng yên thì tìm được gì, không tìm được gì? Muốn hiệu chuẩn lại sau va chạm thì log cần có những đoạn chuyển động nào? _(điền)_
-4. Chạy `estimate_tau` với calib ban đầu (chưa sửa ở CP4) cho τ = _(điền)_ ms, lệch _(điền)_ ms so với khi dùng calib đã sửa. Giải thích: _(điền)_
+4. Trong `results/cp5_time.json`, τ theo calib ban đầu (`tau_initial_calib_ms`) là _(điền)_ ms. Chênh lệch ban đầu trừ đã sửa (`tau_delta_initial_minus_corrected_ms`) là _(điền)_ ms. Giải thích kết quả: _(điền)_
 
 ## 5. Bốn lỗi cài sẵn
 

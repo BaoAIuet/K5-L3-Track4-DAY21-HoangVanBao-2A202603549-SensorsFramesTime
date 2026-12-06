@@ -130,6 +130,10 @@ def close(got, exp, tol) -> bool:
     return got == exp
 
 
+class _ExecutionError(str):
+    """A runtime or import failure, kept distinct from a numeric mismatch."""
+
+
 class _NoInv:
     """Chặn np.linalg.inv/pinv/solve trong lúc gọi inv_T."""
 
@@ -149,11 +153,11 @@ def run_case(mods, case) -> tuple[bool, str]:
     mod, fn = case["fn"].split(".")
     m = mods[mod]
     if isinstance(m, Exception):
-        return False, f"không import được starter.{mod}: {m}"
-    f = getattr(m, fn)
+        return False, _ExecutionError(f"không import được starter.{mod}: {m}")
     args = [to_arr(a) for a in case.get("args", [])]
     kwargs = {k: to_arr(v) for k, v in case.get("kwargs", {}).items()}
     try:
+        f = getattr(m, fn)
         if case.get("forbid_linalg_inv"):
             with _NoInv():
                 got = f(*args, **kwargs)
@@ -164,12 +168,15 @@ def run_case(mods, case) -> tuple[bool, str]:
     except Exception as exc:
         if case.get("raises") and type(exc).__name__ in (case["raises"], "ExtrapolationError"):
             return True, "ném lỗi đúng"
-        return False, f"{type(exc).__name__}: {exc}"
+        return False, _err(exc)
     if case.get("raises"):
         return False, f"cần ném {case['raises']} nhưng hàm trả kết quả"
     got = to_py(got)
     if case.get("pick") is not None:
-        got = got[case["pick"]]
+        try:
+            got = got[case["pick"]]
+        except (IndexError, KeyError, TypeError):
+            return False, f"{case['fn']}: cấu trúc kết quả không khớp"
     ok = close(got, case["expect"], case.get("tol", 1e-6))
     return ok, "" if ok else f"{case['fn']}{tuple(case.get('label', ''))}: nhận {str(got)[:160]}"
 
@@ -282,10 +289,14 @@ def eval_logs(mods, datasets, results, given=None):
 def _err(exc) -> str:
     if isinstance(exc, NotImplementedError):
         return f"chưa làm: {exc}"
-    return f"{type(exc).__name__}: {exc}"
+    return _ExecutionError(f"{type(exc).__name__}: {exc}")
 
 
 # ---------------------------------------------------------------- chạy
+def first_failure(messages: list[str]) -> str | None:
+    return next((m for m in messages if isinstance(m, _ExecutionError)), messages[0] if messages else None)
+
+
 def evaluate(submission: Path, cases: dict, datasets, given=None) -> list[dict]:
     mods = load_starter(submission / "starter")
     results = {}
@@ -294,7 +305,7 @@ def evaluate(submission: Path, cases: dict, datasets, given=None) -> list[dict]:
         oks = [run_case(mods, c) for c in cases.get(f"R4.{b}", [])]
         bad = [m for ok, m in oks if not ok]
         results[f"R4.{b}"] = (1.0 if oks and not bad else 0.0, f"{len(oks) - len(bad)}/{len(oks)} ca",
-                              "mọi ca đạt", bad[0] if bad else None)
+                              "mọi ca đạt", first_failure(bad))
     if given:  # cô lập: thay 4 hàm cho sẵn bằng bản đúng cho các dòng còn lại
         for b, (m, fn) in FIX_NAMES.items():
             if not isinstance(mods[m], Exception):
@@ -305,13 +316,12 @@ def evaluate(submission: Path, cases: dict, datasets, given=None) -> list[dict]:
         oks = [run_case(mods, c) for c in cases.get(cid, [])]
         bad = [m for ok, m in oks if not ok]
         results[cid] = (1.0 if oks and not bad else 0.0, f"{len(oks) - len(bad)}/{len(oks)} ca", "mọi ca đạt",
-                        bad[0] if bad else None)
+                        first_failure(bad))
     eval_logs(mods, datasets, results, given)
     checks = []
     for cid, row, pts in CRITERIA:
         frac, measured, expected, err = results.get(cid, (0.0, "", "", "không chạy"))
-        status = "pass" if frac >= 1 else ("error" if err and not str(err).startswith("chưa làm") and frac == 0
-                                           else "fail")
+        status = "pass" if frac >= 1 else ("error" if isinstance(err, _ExecutionError) else "fail")
         checks.append({"id": cid, "rubric_row": row, "status": status, "points": round(pts * frac, 2),
                        "max_points": pts, "measured": measured, "expected": expected,
                        "reason": "" if frac >= 1 else (err or "chưa đạt ngưỡng")})

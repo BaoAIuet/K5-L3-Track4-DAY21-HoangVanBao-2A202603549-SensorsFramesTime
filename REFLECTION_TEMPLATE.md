@@ -6,7 +6,7 @@
 |---|---|---|
 | _(điền)_ | _(điền)_ | _(điền)_ |
 
-Nếu không dùng AI, ghi "không dùng".
+Nếu không dùng AI, ghi "không dùng" trong bảng. Mô tả một kết quả bạn tự kiểm chứng và cách kiểm tra.
 
 ## Việc tốn nhiều thời gian nhất
 
