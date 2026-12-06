@@ -19,7 +19,8 @@ Máy chấm chạy lại các hàm trong `starter/` của bài nộp. Các dòng
 - Ngưỡng đạt: |Δθ| ≤ 0,1°; |Δd| ≤ 1 cm; |Δτ| ≤ 10 ms; RMS tường ≤ 3 cm. Lý do chọn ngưỡng ở `BENCHMARK.md`.
 - R5–R7 tính theo số log đạt ngưỡng: đạt 5/5 được đủ điểm, 4/5 được 75 %, 3/5 được 50 %, dưới 3 được 0.
 - R6 dùng calib đúng, để lỗi ở R5 không kéo theo mất điểm R6.
-- Khi chấm R1–R3 và R5–R7, máy chấm dùng bản đã sửa của 4 hàm cho sẵn. Vì vậy nếu bạn quên sửa một lỗi B, bạn chỉ mất điểm ở R4.
+- **Khi chấm chính thức**, máy chấm dùng bản đã sửa của bốn hàm cho sẵn ở R1–R3 và R5–R7. Nếu còn sót một lỗi trong B1–B4, bạn chỉ mất điểm tương ứng ở R4.
+- **Khi chấm thử** bằng `python evaluate.py`, chương trình chạy trực tiếp mã của bạn. Một lỗi B1–B4 có thể làm giảm điểm ở cả R4 và các tiêu chí dùng hàm đó.
 
 ## J · Điểm giảng viên chấm (30 điểm)
 
