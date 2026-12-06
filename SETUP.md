@@ -1,38 +1,64 @@
-# Cài đặt (làm trước buổi học)
+# Cài đặt Day 21
+
+## Bước 0. Tạo fork Public
+
+1. Đăng nhập GitHub, mở [repo đề Day 21](https://github.com/VinUni-AI20k/K5-L3L4-Track4-Day21-Sensors-Frames-Time) và bấm **Fork**.
+2. Chọn tài khoản của bạn ở **Owner** và đặt tên theo [mẫu K5 L3–L4](SUBMISSION.md#tên-repo-và-kênh-nộp).
+3. Bấm **Create fork** và kiểm tra fork hiển thị **Public**.
+4. Trên fork, chọn **Code → HTTPS**. Thay URL ví dụ dưới đây bằng URL của fork rồi chạy:
+
+```bash
+git clone https://github.com/TAI-KHOAN/K5-L3-Track4-DAY21-NguyenVanAn-20241234-SensorsFramesTime.git
+cd K5-L3-Track4-DAY21-NguyenVanAn-20241234-SensorsFramesTime
+git remote -v
+```
+
+Đổi cả tên thư mục trong lệnh `cd` theo tên fork của bạn. `origin` phải trỏ đến fork để push bài đúng repo.
 
 ## Yêu cầu
 
-- Python 3.12 (dùng được 3.11–3.13). Laptop chỉ có CPU là đủ; không cần GPU, Docker hay ROS.
-- Khoảng 250 MB đĩa trống: môi trường `.venv` chiếm 90–200 MB tuỳ hệ điều hành, log của bạn khoảng 5 MB.
-- Cài xong thì không cần mạng nữa.
+- Python 3.12 (dùng được 3.11–3.13). Laptop có CPU là đủ.
+- Khoảng 250 MB đĩa trống. Hãy cài các gói khi còn kết nối mạng.
 
-## Cài môi trường
+## Windows PowerShell
 
-Nếu máy có `uv` (khuyến nghị):
+Dùng `uv` để cài và chạy CP0. Thay `20241234` bằng MSHV của bạn:
 
-```bash
-make setup            # tương đương uv sync --locked (Windows không có make: gõ thẳng uv sync --locked)
+```powershell
+uv sync --locked
+.\.venv\Scripts\python.exe run.py gen-data --mshv 20241234
+.\.venv\Scripts\python.exe run.py preflight
+.\.venv\Scripts\python.exe run.py init-report
 ```
 
-Nếu không có `uv`, dùng `venv` và `pip` có sẵn của Python:
+Nếu dùng `pip`, chạy `py -0p` để xem phiên bản đã cài. Thay dòng `uv sync --locked` bằng hai lệnh dưới. Nếu máy dùng Python 3.11 hoặc 3.13, đổi `-3.12` thành `-3.11` hoặc `-3.13` tương ứng.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements.lock
+```
+
+Trong các checkpoint sau, dùng `.\.venv\Scripts\python.exe` thay cho `python` nếu chưa kích hoạt môi trường.
+
+## macOS và Linux
 
 ```bash
-python -m venv .venv
+uv sync --locked
+source .venv/bin/activate
+python run.py gen-data --mshv 20241234
+python run.py preflight
+python run.py init-report
+```
+
+Thay `20241234` bằng MSHV của bạn. Nếu dùng `pip`, thay dòng `uv sync --locked` bằng hai lệnh:
+
+```bash
+python3 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements.lock
 ```
 
-Trên Windows, thay `.venv/bin/python` bằng `.venv\Scripts\python`.
+## Xác nhận CP0
 
-## Sinh log và kiểm tra
+Lệnh `gen-data --mshv` ghi đúng mã vào `MSHV.txt` và sinh log riêng. Nếu đổi MSHV, chạy lại lệnh với mã đúng.
 
-Trước khi chạy, kích hoạt môi trường: `source .venv/bin/activate` (Windows: `.venv\Scripts\activate`). Nếu không muốn kích hoạt, thay `python` trong các lệnh dưới bằng `uv run python` hoặc `.venv/bin/python` (Windows: `.venv\Scripts\python`).
-
-```bash
-echo <MSHV> > MSHV.txt
-python run.py gen-data
-python run.py preflight
-```
-
-`preflight` kiểm tra phiên bản Python và các gói, tệp `MSHV.txt`, hash của `data/my_log/` và quyền ghi vào `results/`, rồi lưu kết quả vào `results/preflight.json`. Mọi dòng phải báo `ĐẠT`. Dòng nào báo `CHƯA ĐẠT` thì làm theo gợi ý in ngay bên cạnh, hoặc xem [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
-
-Trên Windows, tạo `MSHV.txt` bằng Notepad hoặc VS Code thay cho lệnh `echo` (PowerShell ghi tệp sai bảng mã). Trong tệp chỉ ghi MSHV, không có dấu cách.
+`preflight` phải báo `ĐẠT` ở mọi dòng. Kết quả lưu trong `results/preflight.json`. Điền đủ sáu dòng **Dự đoán** trong `submission/REPORT.md` rồi chạy `python run.py check CP0`. Xem [xử lý sự cố](docs/TROUBLESHOOTING.md) nếu có dòng chưa đạt.

@@ -1,6 +1,6 @@
 # Lab Day 21: Vì sao điểm LiDAR không nằm trên người?
 
-AI20K Giai đoạn 2, Track 4, buổi 06: Cảm biến, hệ toạ độ và thời gian. Đây là bài **cá nhân**.
+AI20K K5, L3–L4, Giai đoạn 2, Track 4, buổi 06: Cảm biến, hệ toạ độ và thời gian. Đây là bài **cá nhân**.
 
 Một robot giao hàng có một camera phía trước và một LiDAR. Khi chiếu điểm LiDAR lên ảnh camera, đội vận hành thấy hai hiện tượng:
 
@@ -12,7 +12,7 @@ Trong lab này, bạn tự viết từng bước của chuỗi xử lý: dữ li
 ## Thời lượng và điểm
 
 - 240 phút trên lớp: 10 phút khởi động với demo của buổi giảng, 210 phút làm phần chính (các checkpoint CP0–CP6), 20 phút dự phòng.
-- Tổng 100 điểm: 70 điểm máy chấm (gọi là điểm D) và 30 điểm giảng viên chấm (điểm J). Làm thêm phần stretch được cộng tối đa 10 điểm. Chi tiết ở [RUBRIC.md](RUBRIC.md).
+- Điểm phần chính gồm 70 điểm máy chấm (D) và 30 điểm giảng viên chấm (J). Phần stretch cộng tối đa 10 điểm. Điểm cuối sau khi cộng bonus tối đa là 100. Chi tiết ở [RUBRIC.md](RUBRIC.md).
 - Điểm D chính thức được tính bằng cách chạy lại các hàm bạn viết trên **các log ẩn**, không lấy theo số bạn ghi trong báo cáo.
 
 ## Ký hiệu dùng trong lab
@@ -43,7 +43,7 @@ Trong lab này, bạn tự viết từng bước của chuỗi xử lý: dữ li
 ## Đọc theo thứ tự
 
 1. [RULES.md](RULES.md): được sửa tệp nào, dùng AI đến đâu, trường hợp nào bị trượt.
-2. [SETUP.md](SETUP.md): cài đặt, làm trước buổi học.
+2. [SETUP.md](SETUP.md): tạo fork và cài môi trường.
 3. [CHECKPOINTS.md](CHECKPOINTS.md): việc cần làm và lệnh tự kiểm tra của từng CP.
 4. [GUIDE.md](GUIDE.md): giải thích và gợi ý khi bị kẹt (in từng mục bằng `python run.py hint CPn`).
 5. [docs/FRAMES.md](docs/FRAMES.md): bảng tra hệ toạ độ và cách đặt tên `T_a_b`.
@@ -51,23 +51,24 @@ Trong lab này, bạn tự viết từng bước của chuỗi xử lý: dữ li
 
 ## Chuẩn bị trước buổi học
 
-- Cài Python 3.12 và `uv` (hoặc dùng `pip`), clone repo, chạy `make setup`. Cần khoảng 250 MB đĩa, xem [SETUP.md](SETUP.md).
-- Ghi MSHV vào `MSHV.txt`, chạy `python run.py gen-data` rồi `python run.py preflight`. Mọi dòng phải báo `ĐẠT`.
+- Cài Python 3.12 (hỗ trợ 3.11–3.13) và chuẩn bị `uv` hoặc `pip` theo [SETUP.md](SETUP.md). Cần khoảng 250 MB đĩa.
 - Xem lại slide buổi 06: slide 16–19 (camera pinhole, ma trận K), 31–36 (ma trận T 4×4) và 43–49 (độ trễ, nội suy).
 
 ## Bắt đầu nhanh
 
+Khi bắt đầu lab, tạo fork Public, đặt tên và clone theo [Bước 0](SETUP.md#bước-0-tạo-fork-public).
+Trên macOS hoặc Linux, chạy từ thư mục vừa clone:
+
 ```bash
-make setup                        # Windows: uv sync --locked
-source .venv/bin/activate         # Windows: .venv\Scripts\activate
-echo 20241234 > MSHV.txt          # thay bằng MSHV của bạn
-python run.py gen-data
+make setup
+source .venv/bin/activate
+python run.py gen-data --mshv 20241234   # thay bằng MSHV của bạn
 python run.py preflight
-python run.py init-report         # tạo submission/REPORT.md; điền mục Dự đoán trước khi viết mã
-python run.py check CP1
+python run.py init-report
 ```
 
-Trên Windows không có `make`: cài bằng `uv sync --locked` (hoặc dùng `pip` theo [SETUP.md](SETUP.md)), và tạo `MSHV.txt` bằng Notepad hoặc VS Code, trong tệp chỉ ghi MSHV.
+Trên Windows, dùng [các lệnh PowerShell trong SETUP.md](SETUP.md#windows-powershell).
+Điền 6 dòng **Dự đoán** trong `submission/REPORT.md` và chạy `python run.py check CP0` trước khi sang CP1.
 
 ## Các bước
 
@@ -110,11 +111,11 @@ Bài cá nhân. Bạn chỉ sửa các tệp trong `starter/`, `submission/`, `s
 
 ## Nộp bài
 
-Nộp qua một repo private tên `ai20k-gd2-t4d21-<mshv>` và mời giảng viên vào repo. Tạo một repo trống trên GitHub rồi đổi remote để push lên, không dùng nút Fork. Sau đó nộp link repo và commit SHA (40 ký tự) trên LMS. Trước khi nộp, chạy `python run.py submit-check`. Các bước chi tiết ở [SUBMISSION.md](SUBMISSION.md).
+Push vào fork Public của bạn rồi nộp URL trang chính của fork và SHA đầy đủ của commit trên LMS. Xem [mẫu tên fork và các bước nộp](SUBMISSION.md).
 
 ## Xử lý sự cố
 
-Xem [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Lỗi hay gặp: chưa sinh log (chạy `python run.py gen-data`), sai phiên bản numpy (chạy `make setup`), lỡ sửa tệp bị khoá (chạy `git checkout -- <tệp>`).
+Xem [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Lỗi hay gặp: chưa sinh log (chạy `python run.py gen-data`), sai phiên bản numpy (cài lại theo [SETUP.md](SETUP.md)), lỡ sửa tệp bị khoá (chạy `git checkout -- <tệp>`).
 
 ## Liên kết với các ngày khác
 
@@ -124,3 +125,9 @@ Xem [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). Lỗi hay gặp: chưa s
 ## Giới hạn
 
 Dữ liệu là mô phỏng. Các cọc phản quang đứng yên thay cho người đi bộ, để mọi sai lệch chỉ đến từ cảm biến. Điểm LiDAR đã được phân đoạn sẵn: mỗi điểm có nhãn thuộc cọc nào hoặc thuộc tường. Odometry được coi là pose chuẩn. Phần stretch ST1 dùng dữ liệu thật nuScenes-mini.
+
+## Góp ý bài lab (30 giây)
+
+[Mở form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform).
+Chọn **L3 · Day21** hoặc **L4 · Day21** theo lớp và ghi **Track 4 · Sensors, Frames & Time**.
+Nếu form chưa có mục của lớp, gửi góp ý qua kênh lớp do Coach thông báo.

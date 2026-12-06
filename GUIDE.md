@@ -18,7 +18,7 @@ In từng mục ra terminal bằng `python run.py hint CPn`. Gợi ý chỉ nêu
 - `stream_stats` chỉ cần `np.diff`, `np.median` và `np.percentile`. Gọi dt là khoảng thời gian giữa hai mẫu liên tiếp. Một khoảng mất mẫu (gap) là chỗ dt lớn hơn 1,5 lần chu kỳ trung vị. Danh sách `gaps` ghi thời điểm bắt đầu và độ dài của từng khoảng mất mẫu.
 - `sample_age`: `np.searchsorted(..., side="right") - 1` cho chỉ số của mẫu mới nhất có thời điểm ≤ t_query. Chỉ số âm nghĩa là lúc đó chưa có mẫu nào.
 - Tích phân hình thang: tính `0.5 * (w[1:] + w[:-1]) * np.diff(t)` rồi `np.cumsum`. Kết quả ngắn hơn đầu vào một phần tử, nên chèn 0 vào đầu mảng rồi cộng giá trị ban đầu (0 với yaw, v0 với vận tốc, p0 với vị trí) cho cả mảng. `dead_reckon` tích phân hai lần: gia tốc → vận tốc (bắt đầu từ v0), rồi vận tốc → vị trí (bắt đầu từ p0).
-- Trong `results/cp1_sensors.json`, trường `age_at_camera_p95_ms` cho biết: tại lúc có ảnh, mẫu LiDAR và odom mới nhất đã cũ bao nhiêu mili giây (phân vị 95).
+- Trong `results/cp1_sensors.json`, trường `age_at_camera_p95_ms` cho biết độ cũ của mẫu LiDAR, odom và GNSS tại thời điểm camera đo (`t_meas`), theo phân vị 95 và đơn vị ms.
 
 ## CP2
 
@@ -53,7 +53,7 @@ In từng mục ra terminal bằng `python run.py hint CPn`. Gợi ý chỉ nêu
   4. {B} → {C} bằng (ᴮT_C)⁻¹.
   5. Chiếu lên ảnh.
   Để xử lý nhiều điểm một lúc: `lib_rot_z_batch(yaw)` trả về mảng (N, 3, 3), còn `np.einsum("nij,nj->ni", R, p)` nhân từng ma trận với từng điểm tương ứng.
-- `estimate_tau`: với mỗi giá trị τ thử, gọi `tau_cost(log, calib, tau, seg)` (cho sẵn) trên từng đoạn để lấy RMS và số điểm n, rồi cộng `rms² · n` của các đoạn. Chọn τ có tổng nhỏ nhất. Hình `results/fig_cp5_cost.png` cho thấy đường cost của đoạn nào phẳng (không đo được τ), của đoạn nào có đáy rõ.
+- `estimate_tau`: với mỗi giá trị τ thử, gọi `tau_cost(log, calib, tau, seg)` (cho sẵn) trên từng đoạn để lấy RMS và số điểm n, rồi cộng `rms² · n` của các đoạn. Chọn τ có tổng nhỏ nhất. Hình `results/fig_cp5_cost.png` có thêm đường S0 để đối chiếu với các đoạn chuyển động. Luồng `all` dùng cùng các cặp S0 có pose hợp lệ cho toàn dải τ; đường S0 chỉ dùng để phân tích. JSON lưu cả τ theo calib ban đầu và τ theo calib đã sửa.
 - `world_shift`: cọc đứng yên trong {W}. Nếu τ sai, tâm cọc bị đẩy theo hướng chạy một đoạn v·Δτ. Lấy tốc độ bằng quãng đường từ đầu đến cuối đoạn chia cho thời gian của đoạn.
 - `deskew_scan`: giống `project_center_at_camera_time`, nhưng đích đến là {B} tại thời điểm t0, và không chiếu lên ảnh.
 

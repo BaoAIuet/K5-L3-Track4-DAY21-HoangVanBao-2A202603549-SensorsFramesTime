@@ -29,7 +29,7 @@ Máy chấm chạy lại các hàm trong `starter/` của bài nộp. Các dòng
 | J2 | Bảng chẩn đoán | 10 | đủ hai dòng (lệch hình học, lệch thời gian), có số | mỗi dòng có phép thử phân biệt kèm số và hình (cọc gần/xa; 1,5/0,75 m/s; cost ở S0/S3) |
 | J3 | Đo được và không đo được | 8 | trả lời đủ 4 câu của mục 4 trong báo cáo | dẫn đường cost của từng đoạn; nêu log cần có những đoạn chuyển động nào để hiệu chuẩn lại |
 | J4 | Sửa ở đâu | 4 | nêu nơi cần sửa | phân biệt sửa calib, sửa driver gắn timestamp, sửa bước nội suy; nêu cách kiểm lại sau va chạm |
-| J5 | Reflection, khai báo AI | 3 | có khai báo | chỉ ra chỗ AI gợi ý sai và cách bạn phát hiện |
+| J5 | Reflection, khai báo AI | 3 | có khai báo việc dùng AI | mô tả một kết quả đã tự kiểm chứng và cách kiểm tra. Nếu AI từng gợi ý sai, nêu chỗ sai và cách phát hiện |
 
 Mức Đạt được khoảng 60 % điểm của dòng, mức Tốt được đủ điểm.
 

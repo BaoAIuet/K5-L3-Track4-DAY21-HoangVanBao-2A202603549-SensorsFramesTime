@@ -11,4 +11,4 @@
 | LLM, key | không dùng |
 | Biến môi trường | không cần |
 
-Phiên bản đã cài và chạy ngày 2026-12-05 trên macOS arm64 (Python 3.12.15) và Linux x86_64 (Python 3.12.16 và 3.11.18, cài bằng cả `uv` và `pip --require-hashes`). Chưa chạy trên Windows. Thời gian chạy xem `BENCHMARK.md`.
+Phiên bản đã cài và chạy ngày 2026-12-05 trên macOS arm64 (Python 3.12.15) và Linux x86_64 (Python 3.12.16 và 3.11.18, cài bằng cả `uv` và `pip --require-hashes`). QA Windows đã kiểm `uv sync --locked` với Python 3.12 và `pip --require-hashes` với Python 3.11. Thời gian chạy xem `BENCHMARK.md`.

@@ -46,6 +46,12 @@ Mọi tệp còn lại bị khoá, hash nằm trong `FROZEN.sha256`.
 | `timing.world_shift(log, calib, tau)` | | dict `dx_S1_m, dx_S2_m, v_S1, v_S2, ratio, tau_S1_ms, tau_S2_ms` |
 | `timing.deskew_scan(points_L, t_rel, t0, calib, odom)` | (N, 3), (N,) | (N, 3) trong {B} tại t0 |
 
+## `results/cp5_time.json`
+
+- `tau_ms` dùng calib đã sửa khi CP4 đạt. `tau_initial_calib_ms` luôn dùng calib ban đầu.
+- `tau_delta_initial_minus_corrected_ms` lấy τ theo calib ban đầu trừ τ theo calib đã sửa. Giá trị là `null` nếu CP4 chưa đạt.
+- `curves.S0` chứa RMS pixel tại các giá trị `grid_ms` để đối chiếu với S1–S3. `s0_curve_n_pairs` là số cặp có pose hợp lệ trên toàn dải. Đường S0 được dùng để phân tích, còn cực tiểu τ dựa trên S1–S3.
+
 ## `results/calib_corrected.json` (dùng tiếp ở Day 22)
 
 Cùng định dạng với `calib.json`, chỉ khác `T_B_L` đã được sửa theo quy ước trong `docs/FRAMES.md`.

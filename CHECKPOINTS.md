@@ -7,8 +7,8 @@ Lab gồm 7 checkpoint (CP0–CP6), làm theo thứ tự. Mỗi CP ghi: việc c
 ## CP0 · Môi trường và dự đoán (10 phút)
 
 - **Cần làm:**
-  1. Ghi MSHV vào `MSHV.txt`.
-  2. Chạy lần lượt `python run.py gen-data`, `python run.py preflight`, `python run.py init-report`.
+  1. Chạy `python run.py gen-data --mshv 20241234` với MSHV của bạn.
+  2. Chạy `python run.py preflight` rồi `python run.py init-report`.
   3. Điền mục **1. Dự đoán** (6 câu) trong `submission/REPORT.md`. Điền trước khi viết mã.
 - **Sản phẩm:** `data/my_log/` (không commit), `results/preflight.json`, mục Dự đoán đã điền.
 - **Cần hiểu:** log của mỗi MSHV có tham số riêng. Dự đoán sai vẫn được điểm nếu bạn ghi trung thực.
@@ -40,7 +40,7 @@ Lab gồm 7 checkpoint (CP0–CP6), làm theo thứ tự. Mỗi CP ghi: việc c
 ## CP3 · Hệ toạ độ (30 phút)
 
 - **Cần làm:** 4 TODO trong `starter/frames.py`: `make_T`, `rot_z`, `inv_T` (tính bằng công thức, không dùng `np.linalg.inv`), `lidar_to_camera_T`. Hai hàm cho sẵn `chain` và `R_B_from_C`, mỗi hàm có **một lỗi cài sẵn** (B2 và B3).
-- **Sản phẩm:** qua cả 9 test của CP3.
+- **Sản phẩm:** qua cả 8 test của CP3.
 - **Cần hiểu:**
   - `T_a_b` đưa toạ độ của một điểm từ hệ b sang hệ a.
   - Trong một tích nhiều ma trận, phép biến đổi bên phải được áp dụng trước.
@@ -67,7 +67,7 @@ Lab gồm 7 checkpoint (CP0–CP6), làm theo thứ tự. Mỗi CP ghi: việc c
   - Khi robot đứng yên thì không đo được τ; khi chạy thẳng chậm thì đo được nhưng kém chính xác; khi quay thì đo rõ nhất.
   - Độ dịch của cọc ở 0,75 m/s chỉ bằng khoảng một nửa ở 1,5 m/s.
   - Deskew chỉ sửa được méo trong phạm vi một vòng quét.
-  - Nếu chưa xong CP4, `run.py all` dùng calib ban đầu (chưa sửa) và τ sẽ bị lệch. Hãy giải thích lý do trong báo cáo.
+  - Khi CP4 và CP5 đã đạt, dùng đường S0 và hai giá trị τ trong `results/cp5_time.json` để so ảnh hưởng của calib đến phép đo thời gian.
 - **Tự kiểm tra:** `python run.py check CP5`.
 - **Commit:** `CP5: timing and deskew`
 
